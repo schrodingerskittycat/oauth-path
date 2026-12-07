@@ -3,8 +3,7 @@
 // which also satisfies browsers' rule that audio starts from a user gesture.
 (function (root) {
   const KEY_SOUND = "oauthpath:sound";
-  const KEY_MUSIC = "oauthpath:music";
-  let ctx = null, master = null, enabled = false, musicOn = false, pad = null;
+  let ctx = null, master = null, enabled = false;
   try { enabled = localStorage.getItem(KEY_SOUND) === "on"; } catch (_) {}
 
   function ensure() {
@@ -75,46 +74,14 @@
     if (f) { try { f(); } catch (_) {} }
   }
 
-  // Soft three-note pad that loops quietly in the background.
-  function startMusic() {
-    if (!enabled || musicOn) return;
-    const c = ensure();
-    if (!c) return;
-    musicOn = true;
-    const freqs = [220, 277.18, 329.63];
-    pad = freqs.map((f) => {
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = "sine"; o.frequency.value = f;
-      g.gain.value = 0.025;
-      const lfo = c.createOscillator(), depth = c.createGain();
-      lfo.frequency.value = 0.15 + Math.random() * 0.1;
-      depth.gain.value = 0.012;
-      lfo.connect(depth); depth.connect(g.gain);
-      o.connect(g); g.connect(master);
-      o.start(); lfo.start();
-      return { o, lfo, g };
-    });
-  }
-  function stopMusic() {
-    if (!musicOn) return;
-    pad.forEach(({ o, lfo }) => { try { o.stop(); lfo.stop(); } catch (_) {} });
-    pad = null; musicOn = false;
-  }
-
   const api = {
     play,
     isOn: () => enabled,
-    isMusicOn: () => musicOn,
     setEnabled(v) {
       enabled = !!v;
       try { localStorage.setItem(KEY_SOUND, enabled ? "on" : "off"); } catch (_) {}
-      if (enabled) { ensure(); play("blip"); } else stopMusic();
+      if (enabled) { ensure(); play("blip"); }
     },
-    setMusic(v) {
-      if (v) startMusic(); else stopMusic();
-      try { localStorage.setItem(KEY_MUSIC, v ? "on" : "off"); } catch (_) {}
-    },
-    musicWanted: () => { try { return localStorage.getItem(KEY_MUSIC) === "on"; } catch (_) { return false; } },
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OAuthSound = api;

@@ -288,7 +288,6 @@ footer p{margin:0}
   <nav aria-label="Main"><a href="#/">Library</a><a href="#search">Search</a><a href="#/about">How it works</a></nav>
   <span id="status" class="status">Checking…</span>
   <button class="ghost tog" id="snd" aria-pressed="false">SOUND OFF</button>
-  <button class="ghost tog" id="amb" aria-pressed="false">MUSIC OFF</button>
 </div></header>
 <main id="app"><p class="mu">Loading…</p></main>
 <footer><div class="in">
@@ -654,14 +653,12 @@ async function start(){
   try{
     const [health,list]=await Promise.all([api("/api/health"),api("/api/guides")]);
     state.health=health;state.list=list.guides;setStatus();
-    const snd=$("snd"), mus=$("amb");
+    const snd=$("snd");
     const paint=()=>{
-      const on=SND.isOn(), m=SND.isMusicOn();
+      const on=SND.isOn();
       snd.textContent=on?"SOUND ON":"SOUND OFF";snd.setAttribute("aria-pressed",String(on));
-      mus.textContent=m?"MUSIC ON":"MUSIC OFF";mus.setAttribute("aria-pressed",String(m));
     };
     snd.onclick=()=>{SND.setEnabled(!SND.isOn());paint()};
-    mus.onclick=()=>{if(!SND.isOn())SND.setEnabled(true);SND.setMusic(!SND.isMusicOn());paint()};
     paint();
   }catch(e){
     const st=$("status");if(st){st.className="status off";st.textContent="Server offline"}
