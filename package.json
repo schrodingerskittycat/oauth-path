@@ -1,0 +1,11 @@
+{
+  "name": "oauth-path",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Guides for setting up and getting approved an OAuth app, with live agent research for apps outside the library.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/"
+  }
+}

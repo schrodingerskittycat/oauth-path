@@ -1,0 +1,45 @@
+[
+  {
+    "id": "audience",
+    "text": "Who will connect their account to your agent?",
+    "help": "Who uses the app decides whether the provider needs to review it.",
+    "options": [
+      { "value": "self", "label": "Only me or my own team", "effects": {} },
+      { "value": "org", "label": "Users inside my own organization", "effects": {
+          "approval": "maybe",
+          "nuances": ["Organization admins may need to approve the app before their users can connect."] } },
+      { "value": "public", "label": "Customers or the public", "effects": {
+          "difficultyDelta": 1,
+          "approval": "maybe",
+          "nuances": ["Distributing to other organizations usually brings provider review, listing rules or rate-limit tiers. Check the approval section before you promise a launch date."],
+          "blockers": [["Other organizations cannot connect", "The app is only set up for your own accounts. Complete the provider's distribution or listing steps first."]] } }
+    ]
+  },
+  {
+    "id": "data",
+    "text": "Will your servers store or process the provider's data?",
+    "help": "Storing a user's provider data on your servers is what triggers most security reviews.",
+    "options": [
+      { "value": "no", "label": "No, it is only used during the request", "effects": {} },
+      { "value": "yes", "label": "Yes, we store or process it", "effects": {
+          "approval": "maybe",
+          "nuances": ["Providers may ask for a security assessment or questionnaire when you store their data. Plan for it and ask the provider what they require."] } }
+    ]
+  },
+  {
+    "id": "access",
+    "text": "What kind of access does your agent need?",
+    "help": "Ask for the narrowest access that works. Sensitive and write access get more scrutiny.",
+    "options": [
+      { "value": "basic", "label": "Basic profile only (name, email)", "effects": {} },
+      { "value": "sensitive", "label": "Sensitive data (mail, files, messages, contacts)", "effects": {
+          "difficultyDelta": 1,
+          "approval": "maybe",
+          "nuances": ["Sensitive-data permissions usually need a stated justification and a demo of how the data is used."] } },
+      { "value": "write", "label": "Write or act on the user's data", "effects": {
+          "difficultyDelta": 1,
+          "approval": "maybe",
+          "nuances": ["Write access is reviewed more closely than read access. Request read-only first if your product allows it."] } }
+    ]
+  }
+]

@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Understand how hard it is to get your OAuth app ready and approved, what blocks it, and what to do next.">
+<title>OAuth Path: what it takes to ship an app connection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800&family=Press+Start+2P&display=swap">
+<style>
+:root{
+  --bg:#020617;--bg2:#0b1224;--sf:#0f172a;--sf2:#14203a;--ln:#1e2a44;--ink:#e2e8f0;--mu:#94a3b8;
+  --gold:#facc15;--purple:#a78bfa;--cyan:#38bdf8;--green:#4ade80;--orange:#fb923c;--red:#f87171;
+  --you:#fb923c;--ag:#2dd4bf;--pv:#a78bfa;--ok:#4ade80;--warn:#facc15;--bad:#f87171;
+  color-scheme:dark;box-sizing:border-box;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/24px "Press Start 2P",monospace;min-height:100vh;display:flex;flex-direction:column}
+p,li,td,.lead,.card .desc,.sm,.banner,.box,.panel p,.bl,.help,legend,.opt span{font-family:Mulish,system-ui,-apple-system,"Segoe UI",sans-serif}
+.lead,.card .desc,.panel p,.bl,.box li,li{line-height:1.6}
+.card b,.box h3,h3,.step .txt,.two b{font-family:Mulish,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(900px 500px at 10% -10%,rgba(56,189,248,.13),transparent 60%),radial-gradient(800px 500px at 100% 0%,rgba(167,139,250,.14),transparent 60%)}
+.pixel{font-family:"Press Start 2P",monospace;letter-spacing:0;line-height:1.5;text-transform:none}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:0 0 12px;max-width:68ch}
+.mu{color:var(--mu)}.sm{font-size:14px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(2,6,23,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--ln)}
+.top-in{max-width:1080px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-size:12px;white-space:nowrap}
+.brand:hover{text-decoration:none}
+.coin{width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px #713f12 inset,0 0 12px rgba(250,204,21,.4)}
+.top nav{margin-left:auto;display:flex;gap:22px;font-family:"Press Start 2P",monospace;font-size:10px}
+.top nav a{color:var(--mu)}
+.top nav a:hover{color:var(--ink);text-decoration:none}
+.status{font-size:12px;color:var(--mu);border:1px solid var(--ln);border-radius:2px;padding:4px 8px;white-space:nowrap}
+.status.on{color:var(--green);border-color:#166534}
+.status.off{color:var(--orange);border-color:#7c2d12}
+
+main{max-width:1080px;width:100%;margin:0 auto;padding:36px 20px 72px;flex:1}
+
+/* buttons: sharp corners, like a game menu */
+.btn,button{display:inline-block;font-family:"Press Start 2P",monospace;font-size:12px;line-height:1.4;background:var(--gold);color:#1c1302;border:0;border-radius:2px;padding:12px 16px 14px;font-weight:400;cursor:pointer;box-shadow:0 4px 0 #a16207;text-decoration:none;transition:transform .05s,box-shadow .05s}
+.btn:hover,button:hover{text-decoration:none;filter:brightness(1.05)}
+.btn:active,button:active{transform:translateY(2px);box-shadow:0 2px 0 #a16207}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--ln);box-shadow:none}
+button.ghost:hover{border-color:var(--cyan)}
+
+/* hero */
+.hero{padding:18px 0 8px}
+.eyebrow{font-family:"Press Start 2P",monospace;font-size:10px;color:var(--gold);margin:0 0 18px}
+h1{font-family:"Press Start 2P",monospace;font-weight:400;font-size:clamp(20px,4vw,36px);line-height:1.5;margin:0 0 18px;color:var(--ink)}
+h2{font-family:"Press Start 2P",monospace;font-weight:400;font-size:14px;line-height:1.7;margin:34px 0 14px;color:var(--ink)}
+h3{font-size:15px;font-weight:800;margin:0 0 6px}
+.lead{font-size:18px;color:var(--mu);max-width:60ch}
+.hero .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:26px 0 8px}
+.stat{background:var(--sf);border:1px solid var(--ln);border-radius:2px;padding:14px 16px}
+.stat b{display:block;font-family:"Press Start 2P",monospace;font-size:16px;color:var(--gold);font-weight:400;margin-bottom:6px}
+.stat span{font-size:14px;color:var(--mu)}
+
+/* steps */
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:10px}
+.steps3 .card-s{background:var(--sf);border:1px solid var(--ln);border-radius:2px;padding:16px 18px;position:relative}
+.steps3 .card-s::before{content:attr(data-n);font-family:"Press Start 2P",monospace;font-size:10px;color:var(--purple);display:block;margin-bottom:10px}
+.steps3 b{display:block;margin-bottom:4px}
+
+/* search */
+.search{position:relative;margin:26px 0 8px}
+.search-box{display:flex;gap:10px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:2px;padding:0 10px 0 16px}
+.search-box:focus-within{border-color:var(--cyan)}
+.search-box input{flex:1;background:transparent;border:0;padding:14px 0;font-size:17px;outline:none;min-width:0}
+.search-box input::placeholder{color:#64748b}
+.results{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:var(--sf);border:1px solid var(--ln);border-radius:2px;z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.5);overflow:hidden}
+.results a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;color:var(--ink);border-top:1px solid var(--ln)}
+.results a:first-child{border-top:0}
+.results a:hover,.results a:focus{background:var(--sf2);text-decoration:none}
+.tagc{font-size:12px;color:var(--mu);white-space:nowrap}
+.notfound{border:1px dashed #334155;border-radius:2px;padding:18px;margin-top:16px;background:var(--sf)}
+
+/* cards */
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.section-head p{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:14px}
+.card{display:flex;flex-direction:column;gap:10px;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:2px;padding:16px 18px;transition:border-color .1s,transform .1s}
+.card:hover{border-color:var(--cyan);text-decoration:none;transform:translateY(-2px)}
+.card b{font-size:17px}
+.card .desc{font-size:14px;color:var(--mu);line-height:1.45;margin:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.4;padding:5px 7px;border-radius:2px;border:1px solid currentColor;white-space:nowrap}
+.lvl-1{color:var(--green)}.lvl-2{color:var(--cyan)}.lvl-3{color:var(--gold)}.lvl-4{color:var(--orange)}.lvl-5{color:var(--red)}
+.tagbox{font-size:12px;font-weight:700;color:var(--mu);border:1px solid var(--ln);border-radius:2px;padding:4px 8px}
+.review-none{color:var(--green)}.review-maybe{color:var(--gold)}.review-likely{color:var(--orange)}
+.empty{color:var(--mu);font-size:14px;border:1px dashed #334155;border-radius:2px;padding:16px}
+
+/* guide */
+.crumb{font-size:14px;margin-bottom:16px;display:block}
+.banner{border:1px solid #713f12;background:rgba(250,204,21,.06);padding:12px 16px;border-radius:2px;margin:16px 0;font-size:14px}
+.banner.ok{border-color:#166534;background:rgba(74,222,128,.06)}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:2px;padding:20px 22px;margin:18px 0}
+.panel h2:first-child{margin-top:0}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0 0}
+.sum div{background:var(--bg2);border:1px solid var(--ln);border-radius:2px;padding:12px 14px}
+.sum small{display:block;color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:4px}
+.sum strong{font-size:16px;display:block}
+.sum .dots{font-size:13px;letter-spacing:2px;color:var(--gold)}
+.q{border-top:1px solid var(--ln);padding:14px 0}
+.q:first-of-type{border-top:0;padding-top:4px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.q legend{font-weight:800;padding:0;margin-bottom:2px}
+.q .help{color:var(--mu);font-size:14px;margin:0 0 8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;margin:4px 0;border:1px solid var(--ln);border-radius:2px;cursor:pointer;background:var(--bg2)}
+.opt:hover{border-color:var(--purple)}
+.opt input{width:auto;margin-top:5px;accent-color:var(--gold)}
+.opt:has(input:checked){border-color:var(--gold);background:rgba(250,204,21,.07)}
+.foryou{display:inline-block;font-family:"Press Start 2P",monospace;font-size:8px;color:var(--purple);border:1px solid var(--purple);border-radius:2px;padding:3px 5px;margin-left:6px;vertical-align:middle}
+.next{border:1px solid var(--gold);background:rgba(250,204,21,.07);padding:14px 16px;border-radius:2px;margin:18px 0}
+.next b{color:var(--gold)}
+.xp{display:flex;align-items:center;gap:14px;margin:8px 0 4px;flex-wrap:wrap}
+.bar{height:12px;flex:1;min-width:180px;background:var(--bg2);border:1px solid var(--ln);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--gold) 0 10px,#ca8a04 10px 12px);width:0;transition:width .25s}
+.xp .pixel{font-size:10px;color:var(--gold)}
+.complete{color:var(--green)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.step{display:grid;grid-template-columns:24px 96px 1fr;gap:14px;padding:14px 16px;background:var(--sf);border:1px solid var(--ln);border-radius:2px;align-items:start}
+.step.done{border-color:#166534;background:rgba(74,222,128,.04)}
+.step input[type=checkbox]{width:18px;height:18px;margin-top:3px;accent-color:var(--green)}
+.step.done .txt{color:var(--mu);text-decoration:line-through}
+.who{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.who.you{color:var(--you)}.who.agent{color:var(--ag)}.who.provider{color:var(--pv)}
+.who span{display:block;font-weight:600;color:var(--mu);text-transform:none;letter-spacing:0;font-size:13px;margin-top:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:2px;padding:16px 18px}
+.box ul{margin:6px 0 0;padding-left:18px}
+.box li{margin:4px 0}
+ul.plain{padding-left:20px}ul.plain li{margin:6px 0}
+.bl{border-top:1px solid var(--ln);padding:12px 0}
+.bl:first-child{border-top:0}
+.ev{width:100%;border-collapse:collapse;font-size:14px}.ev td{padding:9px 8px 9px 0;border-top:1px solid var(--ln);vertical-align:top}
+.tag{font-weight:800;white-space:nowrap;font-size:13px}.t-docs{color:var(--green)}.t-est{color:var(--gold)}.t-unv{color:var(--red)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;align-items:center}
+.err{color:var(--red)}
+.scr{overflow-x:auto}
+
+/* scene + animation (original pixel art, not third-party assets) */
+.scene{position:relative;height:250px;border:1px solid var(--ln);border-radius:2px;overflow:hidden;background:linear-gradient(#0b1f4a 0%,#1e3a8a 58%,#1e40af 100%);margin-bottom:26px}
+.scene .star{position:absolute;width:4px;height:4px;background:#fef9c3;animation:twinkle 2.4s steps(2) infinite}
+.scene .cloud{position:absolute;height:14px;width:70px;background:#dbeafe;box-shadow:14px -10px 0 0 #dbeafe,28px 0 0 0 #dbeafe,42px -6px 0 0 #dbeafe,-10px 6px 0 0 #bfdbfe;animation:drift 14s ease-in-out infinite alternate;opacity:.9}
+.scene .c1{top:56px;left:8%}.scene .c2{top:92px;right:10%;animation-duration:18s;animation-delay:-6s;width:52px}
+.scene .mtn{position:absolute;left:0;bottom:44px;width:100%;height:120px}
+.scene .ground{position:absolute;left:0;right:0;bottom:0;height:46px;background:repeating-linear-gradient(90deg,#166534 0 16px,#15803d 16px 32px);border-top:4px solid #4ade80}
+.scene .walker{position:absolute;bottom:40px;left:50%;width:72px;height:90px;margin-left:-36px;animation:bob .8s steps(2) infinite}
+.scene .coinrow{position:absolute;top:18px;right:18px;display:flex;gap:8px}
+.scene .coinrow i{width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px #713f12 inset;animation:coin 1.6s ease-in-out infinite}
+.scene .coinrow i:nth-child(2){animation-delay:.2s}.scene .coinrow i:nth-child(3){animation-delay:.4s}
+.scene .label{position:absolute;left:18px;top:16px;font-family:"Press Start 2P",monospace;font-size:9px;color:#e0f2fe}
+.card{animation:rise .45s ease both}
+.grid .card:nth-child(2){animation-delay:.05s}.grid .card:nth-child(3){animation-delay:.1s}.grid .card:nth-child(4){animation-delay:.15s}.grid .card:nth-child(5){animation-delay:.2s}.grid .card:nth-child(6){animation-delay:.25s}
+.steps3 .card-s{transition:transform .15s,border-color .15s}
+.steps3 .card-s:hover{transform:translateY(-3px);border-color:var(--gold)}
+.bar i{animation:shine 1.2s linear infinite}
+.coins{display:flex;gap:10px;justify-content:center;margin:10px 0 4px}
+.coins i{width:18px;height:18px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px #713f12 inset;animation:coin 1s ease-in-out infinite}
+.coins i:nth-child(2){animation-delay:.15s}.coins i:nth-child(3){animation-delay:.3s}.coins i:nth-child(4){animation-delay:.45s}.coins i:nth-child(5){animation-delay:.6s}
+.next.complete{animation:pop .5s ease both}
+.step{transition:background .2s,border-color .2s}
+.step.done{animation:pop .3s ease both}
+.level-chip{animation:pop .4s ease both}
+@keyframes drift{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes coin{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes shine{to{background-position:12px 0}}
+@keyframes pop{0%{transform:scale(.92);opacity:0}70%{transform:scale(1.03);opacity:1}100%{transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* party, route, dialogue, celebrations (original art and motion) */
+.next,.banner,.bl,.box,.sum small,.sum p,.panel p,.panel li,.panel td,.card .desc,.step .txt,.help,.opt span,legend,.results,.tagc,.notfound p,.notfound b,.empty,.bl b,.box h3,.section-head p,.stat span,.foryou,.sm,.lead,.dialog .text{font-family:Mulish,system-ui,-apple-system,"Segoe UI",sans-serif}
+.next{font-size:16px;line-height:1.6}
+.next b{font-family:"Press Start 2P",monospace;font-size:11px;line-height:1.7}
+.foryou,.chip,.tag,.who,.speaker,.route .stop-lbl,.dialog .speaker,.member b,.stat b{font-family:"Press Start 2P",monospace}
+.top-in{flex-wrap:wrap;row-gap:10px}
+.top .status{font-size:10px}
+.top .tog{font-size:8px;padding:7px 8px 8px}
+.sprite{image-rendering:pixelated;display:block}
+.view{animation:fadein .35s ease both}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.gradient-title{background:linear-gradient(90deg,#facc15,#fb7185,#a78bfa,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.party{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:12px}
+.member{--c:#38bdf8;background:linear-gradient(160deg,var(--sf),var(--bg2));border:1px solid var(--ln);border-radius:2px;padding:16px;display:flex;gap:14px;align-items:center;transition:transform .15s,border-color .15s,box-shadow .15s}
+.member:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 8px 24px -10px var(--c)}
+.member:hover .sprite{animation:bob .5s steps(2) infinite}
+.member .frame{flex:0 0 76px;height:76px;background:var(--bg);border:2px solid var(--c);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px -4px var(--c)}
+.member b{font-family:"Press Start 2P",monospace;font-size:11px;color:var(--c);display:block;margin-bottom:8px;line-height:1.5;font-weight:400}
+.member p{margin:0;font-size:14px;color:var(--mu);line-height:1.5}
+.route{position:relative;height:124px;margin:18px 0 6px;border:1px solid var(--ln);border-radius:2px;background:linear-gradient(#0b1f4a,#0f172a 72%);overflow:hidden}
+.route .road{position:absolute;left:24px;right:24px;top:78px;height:10px;background:repeating-linear-gradient(90deg,#334155 0 14px,#475569 14px 20px);border-radius:2px}
+.route .stop{position:absolute;top:30px;width:64px;margin-left:-32px;text-align:center}
+.route .stop .sprite{margin:0 auto 4px;opacity:.45;transition:opacity .3s}
+.route .flag{width:10px;height:10px;margin:0 auto 4px;background:#475569;transform:rotate(45deg)}
+.route .stop.done .flag{background:var(--green);box-shadow:0 0 10px var(--green)}
+.route .stop.done .sprite,.route .stop.now .sprite{opacity:1}
+.route .stop.now .flag{background:var(--gold);animation:pulse 1s steps(2) infinite}
+.route .stop-lbl{font-family:"Press Start 2P",monospace;font-size:7px;line-height:1.4;color:var(--mu)}
+.route .walker{position:absolute;top:38px;width:34px;margin-left:-17px;transition:left .9s cubic-bezier(.3,.7,.3,1)}
+.route .walker .sprite{width:34px!important;height:auto!important;animation:bob .5s steps(2) infinite}
+.route .gold{position:absolute;top:58px;font-size:12px;transition:left .9s}
+.dialog{--c:#2dd4bf;display:flex;gap:16px;align-items:flex-start;background:var(--sf);border:2px solid var(--c);border-radius:2px;padding:16px 18px;margin:18px 0;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--c);cursor:pointer}
+.dialog .portrait{flex:0 0 72px;height:72px;background:var(--bg2);border:1px solid var(--ln);display:flex;align-items:center;justify-content:center}
+.dialog .speaker{font-family:"Press Start 2P",monospace;font-size:9px;color:var(--c);margin:0 0 8px;line-height:1.5}
+.dialog .text{margin:0;font-size:16px;line-height:1.6;min-height:50px}
+.dialog .cursor{display:inline-block;width:8px;height:15px;background:var(--ink);margin-left:3px;vertical-align:middle;animation:pulse .7s steps(2) infinite}
+@keyframes pulse{50%{opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.confetti{position:fixed;top:-24px;display:block;width:10px;height:14px;z-index:50;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.tog{font-size:9px;padding:8px 10px 9px;white-space:nowrap}
+.tog[aria-pressed="true"]{background:var(--green);color:#052e16;box-shadow:0 4px 0 #166534}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.hero .stat{transition:transform .15s}
+.hero .stat:hover{transform:translateY(-3px)}
+.stat .sprite{margin-bottom:6px}
+.card .chip{transition:transform .15s}
+.card:hover .chip{transform:scale(1.06)}
+.crumb{transition:color .15s}
+.crumb:hover{color:var(--gold);text-decoration:none}
+@media (prefers-reduced-motion: reduce){
+  .view,.confetti,.sprite,.route .stop .flag,.dialog .cursor,.member:hover .sprite{animation:none!important}
+  .member,.route .walker,.route .gold{transition:none!important}
+}
+
+/* adventure title scene: dusk sky, parallax hills, castle, party walking the path */
+.scene.adv{height:340px;background:none;border:2px solid #4c1d95;box-shadow:0 0 0 4px var(--bg),0 0 0 6px #7c3aed,0 24px 60px -24px #7c3aed;margin-bottom:34px}
+.adv .sky{position:absolute;inset:0;background:linear-gradient(#0b1030 0%,#1e1b4b 34%,#4c1d95 58%,#be185d 78%,#fb923c 100%)}
+.adv .sun{position:absolute;right:16%;bottom:168px;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle,#fef9c3 0 38%,#fde047 40% 62%,#fb923c 64% 100%);box-shadow:0 0 40px 12px rgba(251,146,60,.45);animation:glow 4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 70px 22px rgba(251,146,60,.6)}}
+.adv .far,.adv .mid{position:absolute;left:-30px;width:calc(100% + 60px);animation:sway 26s ease-in-out infinite alternate}
+.adv .far{bottom:50px;height:150px}
+.adv .mid{bottom:50px;height:130px;animation-duration:18s;animation-direction:alternate-reverse}
+@keyframes sway{from{transform:translateX(-18px)}to{transform:translateX(18px)}}
+.adv .castle{position:absolute;right:10%;bottom:52px}
+.adv .castle .sprite{width:150px!important;height:auto!important}
+.adv .trees{position:absolute;left:0;right:0;bottom:50px;display:flex;justify-content:space-around;align-items:flex-end;padding:0 3%}
+.adv .trees .sprite{transform-origin:50% 100%;animation:sway2 3s ease-in-out infinite alternate}
+.adv .trees .sprite:nth-child(even){animation-delay:-1.4s}
+@keyframes sway2{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.adv .ground{position:absolute;left:0;right:0;bottom:0;height:58px;background:repeating-linear-gradient(90deg,#166534 0 16px,#15803d 16px 32px);border-top:4px solid #4ade80}
+.adv .path{position:absolute;left:0;right:0;top:14px;height:14px;background:repeating-linear-gradient(90deg,#a16207 0 18px,#854d0e 18px 22px);opacity:.9}
+.adv .pc{position:absolute;bottom:42px;animation:pace 11s ease-in-out infinite alternate}
+.adv .p1{left:12%}
+.adv .p2{left:19%;animation-delay:-2.5s}
+.adv .p3{left:50%;animation:none}
+@keyframes pace{from{transform:translateX(0)}to{transform:translateX(190px)}}
+.adv .bob{animation:bob .5s steps(2) infinite}
+.adv .bob.d2{animation-delay:.25s}
+.adv .bob.d3{animation-delay:.1s}
+.adv .sparkle{position:absolute;animation:twinkle 1.6s steps(2) infinite}
+.adv .sp1{left:30%;top:52px}.adv .sp2{right:30%;top:104px;animation-delay:.8s}
+.adv .c3{top:104px;left:44%;width:52px}
+.coinrow .spin{animation:coin 1.6s ease-in-out infinite}
+.coinrow .d2{animation-delay:.2s}.coinrow .d3{animation-delay:.4s}
+@media (max-width:700px){.scene.adv{height:280px}.adv .castle .sprite{width:96px!important}.adv .sun{width:44px;height:44px}}
+@media (prefers-reduced-motion: reduce){.adv *{animation:none!important}}
+
+/* footer */
+footer{border-top:1px solid var(--ln);background:var(--bg2);color:var(--mu);font-size:13px;padding:22px 20px}
+footer .in{max-width:1080px;margin:0 auto;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+footer p{margin:0}
+
+@media(max-width:700px){
+  .top nav{display:none}
+  .two{grid-template-columns:1fr}
+  .step{grid-template-columns:24px 1fr}
+  .step .who{grid-column:2}.step .txt{grid-column:2}
+  .hero .lead{font-size:16px}
+}
+</style></head><body>
+<header class="top"><div class="top-in">
+  <a class="brand" href="#/" aria-label="OAuth Path home"><span class="coin" aria-hidden="true"></span><span class="pixel">OAuth Path</span></a>
+  <nav aria-label="Main"><a href="#/">Library</a><a href="#search">Search</a><a href="#/about">How it works</a></nav>
+  <span id="status" class="status">Checking…</span>
+  <button class="ghost tog" id="snd" aria-pressed="false">SOUND OFF</button>
+  <button class="ghost tog" id="amb" aria-pressed="false">MUSIC OFF</button>
+</div></header>
+<main id="app"><p class="mu">Loading…</p></main>
+<footer><div class="in">
+  <p>Guides are reviewed against provider docs on 7 Dec 2026. Nothing here was tested in a live provider console.</p>
+  <p>Built as a demo. Not legal or financial advice.</p>
+</div></footer>
+<script src="/engine.js"></script>
+<script src="/sprites.js"></script>
+<script src="/sfx.js"></script>
+<script>
+"use strict";
+const E=window.OAuthEngine;
+const S=window.OAuthSprites, SND=window.OAuthSound;
+const TAG={docs:["t-docs","Read in provider docs"],est:["t-est","Secondary or inferred"],unv:["t-unv","Unverified"],web:["t-est","Found by agent search"]};
+const SC=["","Easy","Moderate","Involved","Gated","Slow to launch"];
+const WHO={you:"You",agent:"Agent",provider:"Provider"};
+const XP_PER_STEP=25;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dots=n=>"●".repeat(n)+"○".repeat(5-n);
+const safeUrl=u=>/^https:\/\//.test(u||"")?u:"";
+const PKEY=s=>"oauthpath:progress:"+s, AKEY=s=>"oauthpath:answers:"+s;
+const state={health:null,list:[]};
+const approvalLabel={none:"No review step found",maybe:"Review possible",likely:"Review likely"};
+const approvalClass={none:"review-none",maybe:"review-maybe",likely:"review-likely"};
+
+async function api(path,opts){
+  const r=await fetch(path,opts);
+  let j={};try{j=await r.json()}catch(_){}
+  if(!r.ok) throw Object.assign(new Error(j.error||("Request failed ("+r.status+")")),{status:r.status});
+  return j;
+}
+function readLS(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v==null?fallback:v}catch(_){return fallback}}
+function writeLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
+function levelChip(score){const s=Math.min(5,Math.max(1,+score||3));return `<span class="chip lvl-${s}">${esc(SC[s].toUpperCase())}</span>`}
+function setStatus(){
+  const el=$("status");if(!el||!state.health)return;
+  el.className="status "+(state.health.liveResearch?"on":"off");
+  el.textContent=state.health.liveResearch?"Live research on":"Live research off";
+}
+
+/* ---------- home ---------- */
+function home(){
+  const lib=state.list.filter(g=>g.source==="library"), saved=state.list.filter(g=>g.source!=="library");
+  $("app").innerHTML=`
+  <section class="hero">
+    <div class="scene adv" aria-hidden="true">
+      <div class="sky"></div>
+      <div class="sun"></div>
+      <span class="label">OAUTH PATH · ROUTE 1</span>
+      <div class="coinrow">${S.svg("coin",{size:28,cls:"spin"})}${S.svg("coin",{size:28,cls:"spin d2"})}${S.svg("coin",{size:28,cls:"spin d3"})}</div>
+      <span class="star" style="left:6%;top:12%"></span><span class="star" style="left:22%;top:6%;animation-delay:.6s"></span>
+      <span class="star" style="left:40%;top:16%;animation-delay:1.2s"></span><span class="star" style="left:56%;top:5%;animation-delay:.3s"></span>
+      <span class="star" style="left:74%;top:18%;animation-delay:1.6s"></span><span class="star" style="left:88%;top:9%;animation-delay:.9s"></span>
+      <span class="sparkle sp1">${S.svg("sparkle",{size:18})}</span><span class="sparkle sp2">${S.svg("sparkle",{size:14})}</span>
+      <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+      <svg class="far" viewBox="0 0 800 150" preserveAspectRatio="none" shape-rendering="crispEdges">
+        <polygon points="0,150 0,86 110,36 210,80 320,20 430,74 540,30 660,80 760,40 800,62 800,150" fill="#4c1d95"/>
+      </svg>
+      <svg class="mid" viewBox="0 0 800 130" preserveAspectRatio="none" shape-rendering="crispEdges">
+        <polygon points="0,130 0,96 90,62 190,94 300,56 400,92 520,60 640,96 740,66 800,84 800,130" fill="#312e81"/>
+      </svg>
+      <div class="castle">${S.svg("castle",{size:150})}</div>
+      <div class="trees">${[38,30,44,34,40].map(s=>S.svg("tree",{size:s})).join("")}</div>
+      <div class="ground"><div class="path"></div></div>
+      <div class="pc p1">${S.svg("explorer",{size:50,cls:"bob"})}</div>
+      <div class="pc p2">${S.svg("bolt",{size:50,cls:"bob d2"})}</div>
+      <div class="pc p3">${S.svg("gate",{size:56,cls:"bob d3"})}</div>
+    </div>
+    <p class="eyebrow">START YOUR CONNECTION</p>
+    <h1 class="gradient-title">Ship your app connection without the guesswork</h1>
+    <p class="lead">Before your agent's users can connect an app, you may need your own OAuth app with that provider, and some providers review it first. See how hard it is, how long it takes, what blocks approval, and what to do next.</p>
+    <div class="row"><a class="btn" href="#search">Search an app</a><a class="btn" style="background:transparent;color:var(--ink);box-shadow:none;border:1px solid var(--ln)" href="#/about">How it works</a></div>
+    <div class="stats">
+      <div class="stat"><b>${lib.length}</b><span>reviewed guides in the library</span></div>
+      <div class="stat"><b>3+</b><span>setup questions before each guide</span></div>
+      <div class="stat"><b>${state.health&&state.health.liveResearch?"ON":"OFF"}</b><span>live research for new apps</span></div>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top:28px">
+    <h2 style="margin-top:0">HOW IT WORKS</h2>
+    <div class="steps3">
+      <div class="card-s" data-n="STEP 1"><b>Search</b><span class="sm mu">Find the app by name or website. Not in the library? The agent can research it.</span></div>
+      <div class="card-s" data-n="STEP 2"><b>Answer 3 quick questions</b><span class="sm mu">Who will connect, whether you store provider data, and what access you need. The guide changes to match.</span></div>
+      <div class="card-s" data-n="STEP 3"><b>Follow the checklist</b><span class="sm mu">See who does each step, what is next, and what to do if you get blocked. Progress is saved in your browser.</span></div>
+    </div>
+  </section>
+
+  <section style="margin-top:34px">
+    <div class="section-head"><h2 style="margin:0">YOUR PARTY</h2><p class="sm mu">Who does what in every setup</p></div>
+    <div class="party">
+      <div class="member" style="--c:#fb923c"><div class="frame">${S.svg("explorer",{size:56})}</div><div><b>YOU</b><p>You make the decisions, create the app, and approve the consent screens.</p></div></div>
+      <div class="member" style="--c:#2dd4bf"><div class="frame">${S.svg("bolt",{size:56})}</div><div><b>AGENT</b><p>Bolt writes the code, fills in the forms, and tests the flow with you.</p></div></div>
+      <div class="member" style="--c:#a78bfa"><div class="frame">${S.svg("gate",{size:56})}</div><div><b>PROVIDER</b><p>The gatekeeper reviews and verifies. Plan around its timeline.</p></div></div>
+    </div>
+  </section>
+
+  <section id="search" style="margin-top:34px">
+    <h2>FIND AN APP</h2>
+    <div class="search" role="search">
+      <div class="search-box">
+        <input type="search" id="q" placeholder="Search by name or website, e.g. Slack or https://www.notion.so" aria-label="Search an app or website" autocomplete="off">
+      </div>
+      <div id="res" class="results" hidden></div>
+    </div>
+    <div id="nf"></div>
+  </section>
+
+  <section style="margin-top:34px">
+    <div class="section-head"><h2 style="margin:0">LIBRARY</h2><p class="sm mu">Reviewed 7 Dec 2026 against provider docs</p></div>
+    <div class="grid">${lib.map(cardHtml).join("")}</div>
+  </section>
+
+  <section style="margin-top:34px">
+    <div class="section-head"><h2 style="margin:0">SAVED AGENT GUIDES</h2><p class="sm mu">Researched live · sources are pages the agent retrieved</p></div>
+    <div class="grid">${saved.length?saved.map(cardHtml).join(""):`<p class="empty" style="grid-column:1/-1">None yet. Search for an app that is not in the library and the agent will research it. The result is saved here and can be shared by link.</p>`}</div>
+  </section>`;
+  const q=$("q");let t;
+  q.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>runSearch(q.value),180)});
+  q.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){const first=$("res").querySelector("a");if(first&&!$("res").hidden)location.hash=first.getAttribute("href");}
+    if(e.key==="Escape"){$("res").hidden=true}
+  });
+}
+function cardHtml(g){
+  const ap=g.approval||"";
+  return `<a class="card" href="#/g/${esc(g.slug)}">
+    <div class="chips">${levelChip(g.score)}${g.source!=="library"?`<span class="tagbox">AGENT</span>`:""}</div>
+    <b>${esc(g.name)}</b>
+    <p class="desc">${esc(g.verdict||"")}</p>
+    <span class="sm ${approvalClass[ap]||""}" style="font-weight:700">${esc(approvalLabel[ap]||"")}</span>
+  </a>`;
+}
+async function runSearch(text){
+  const q=text.trim(), box=$("res"), nf=$("nf");
+  if(!q){box.hidden=true;nf.innerHTML="";return}
+  let data;
+  try{data=await api("/api/search?q="+encodeURIComponent(q))}catch(e){box.hidden=true;nf.innerHTML=`<p class="sm err">Search failed: ${esc(e.message)}</p>`;return}
+  if(!$("q")||$("q").value.trim()!==q)return;
+  box.innerHTML=data.results.map(r=>`<a href="#/g/${esc(r.slug)}"><span><b>${esc(r.name)}</b> <span class="sm mu">${esc(r.source==="library"?"Library":"Saved agent guide")}</span></span><span class="tagc">${esc(SC[r.score5]||"")}</span></a>`).join("");
+  box.hidden=!data.results.length;
+  nf.innerHTML=data.confident?"":notFoundHtml(q,data.results.length>0);
+}
+function notFoundHtml(q,soft){
+  const live=state.health&&state.health.liveResearch;
+  return `<div class="notfound"><b>${soft?"Not quite what you meant?":"Not in the library yet."}</b>
+  <p class="sm mu" style="margin:6px 0 12px">An agent can search the provider's public docs for “${esc(q)}” and build a guide. It takes about 30–90 seconds, and the guide is saved and shareable by link. It cannot create the app or run an OAuth flow for you.</p>
+  <button id="ask" ${live?"":"disabled"}>Ask the agent to research “${esc(q.slice(0,40))}”</button>
+  ${live?"":`<p class="sm mu" style="margin-top:8px">Live research is off on this server. Set ANTHROPIC_API_KEY and restart it.</p>`}
+  <p id="gst" class="sm mu" role="status" style="margin-top:8px"></p></div>`;
+}
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(!t||!t.closest)return;
+  if(t.id==="ask"){generate($("q").value.trim(),false);return}
+  if(t.closest(".results a, .top nav a, .crumb, .card, .member, .stop"))SND.play("blip");
+});
+async function generate(app,force){
+  if(!app)return;
+  const b=$("ask")||$("rf"), st=$("gst")||$("rfst");
+  if(b)b.disabled=true;
+  SND.play("whoosh");
+  const t0=Date.now();
+  const tick=setInterval(()=>{if(st)st.textContent=`Researching… ${Math.round((Date.now()-t0)/1000)}s. The agent is reading the provider's docs.`},500);
+  try{
+    const data=await api("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({app,force:!!force})});
+    clearInterval(tick);
+    SND.play("success");
+    location.hash="#/g/"+data.guide.slug;
+  }catch(e){
+    clearInterval(tick);
+    SND.play("buzz");
+    const box=$("ask")&&$("ask").closest(".notfound");if(box){box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake")}
+    if(st){st.className="sm err";st.textContent=e.message+" Try again, or check the server log."}
+    if(b)b.disabled=false;
+  }
+}
+
+/* ---------- guide ---------- */
+function guideView(g,scroll=true){
+  const questions=g.questions||[];
+  const answers=readLS(AKEY(g.slug),{});
+  const eff=E.applyAnswers(g,questions,answers);
+  const done=readLS(PKEY(g.slug),[]);
+  const isAgent=g.source!=="library";
+  const sc=Math.min(5,Math.max(1,eff.score));
+  const baseNuances=new Set(g.nuances||[]);
+  const baseBlockers=new Set((g.blockers||[]).map(b=>b[0]));
+  const dated=g.generatedAt?new Date(g.generatedAt).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
+  const banner=isAgent
+    ?`<div class="banner"><b>Researched by an agent${dated?" on "+esc(dated):""}.</b> It searched the web, and linked sources are pages it retrieved. It did not create an app or run an OAuth flow, and retrieving a page is not verifying it. Check before relying on it.</div>`
+    :`<div class="banner"><b>Reviewed 7 Dec 2026 against provider docs.</b> Not tested in a live provider console. Check the sources below before relying on a claim.</div>`;
+
+  const qHtml=questions.length?`<div class="panel"><h2>TELL US ABOUT YOUR SETUP</h2>
+    <p class="sm mu">Your answers change the difficulty, the review outlook and the warnings below. They are saved in this browser.</p>
+    ${questions.map(q=>`<fieldset class="q"><legend>${esc(q.text)}</legend><div class="help sm">${esc(q.help||"")}</div>
+      ${q.options.map(o=>`<label class="opt"><input type="radio" name="${esc(q.id)}" value="${esc(o.value)}" ${answers[q.id]===o.value?"checked":""}><span>${esc(o.label)}</span></label>`).join("")}
+    </fieldset>`).join("")}
+    <p class="sm mu" style="margin:12px 0 0">${eff.complete?"All questions answered.":`${eff.answered} of ${eff.total} answered.`} <button class="ghost" id="ra" style="padding:5px 10px;font-size:13px;margin-left:6px">Clear answers</button></p></div>`:"";
+
+  const readiness=`<div class="panel"><h2>READINESS</h2>
+    <div class="sum">
+      <div><small>Difficulty${eff.score!==g.score?" for you":""}</small><strong>${esc(SC[sc])}</strong><span class="dots" aria-label="${sc} of 5">${dots(sc)}</span></div>
+      <div><small>Review outlook</small><strong class="${approvalClass[eff.approval]}">${esc(approvalLabel[eff.approval])}</strong></div>
+      <div><small>Your hands-on time</small><strong>${esc(g.handsOn)}</strong></div>
+      <div><small>Waiting on provider</small><strong>${esc(g.wait)}</strong></div>
+      <div><small>Likely blocker</small><strong>${esc(g.blocker)}</strong></div>
+    </div>
+    <p class="sm mu" style="margin:12px 0 0">${esc(eff.approvalText)}.</p></div>`;
+
+  const stages=g.stages;
+  const ndone=stages.filter((_,i)=>done[i]).length, total=stages.length;
+  const pct=Math.round(100*ndone/total);
+  const nextIdx=stages.findIndex((_,i)=>!done[i]);
+  const nextHtml=nextIdx<0
+    ?`<div class="next complete"><div class="coins" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><b>Quest complete.</b> All steps ticked. Keep an eye on any approval, and re-check the warnings below before you launch.</div>`
+    :`<div class="next"><b>Next step (${nextIdx+1} of ${total}):</b> ${esc(WHO[stages[nextIdx][0]]||"")}. ${esc(stages[nextIdx][2])}</div>`;
+  const nowIdx=nextIdx<0?total-1:nextIdx;
+  const prevIdx=Math.min(total-1,readLS("oauthpath:pos:"+g.slug,nowIdx));
+  const pos=i=>`calc(24px + (100% - 48px) * ${total>1?(i/(total-1)).toFixed(4):0})`;
+  const routeHtml=`<div class="route" role="img" aria-label="Route: ${ndone} of ${total} steps done">
+    <div class="road"></div>
+    ${stages.map((s,i)=>`<div class="stop ${done[i]?"done":""} ${i===nowIdx?"now":""}" style="left:${pos(i)}"><div class="flag"></div>${S.svg(S.ROLE[s[0]]||"explorer",{size:30})}<div class="stop-lbl">${i+1}</div></div>`).join("")}
+    <div class="walker" style="left:${pos(prevIdx)}">${S.svg("explorer",{size:34})}</div>
+  </div>`;
+  const nextText=nextIdx<0?"Quest complete. Re-check the warnings below before you launch.":stages[nextIdx][2];
+  const dialogHtml=`<div class="dialog" id="dlg-box" style="--c:#2dd4bf" title="Click to skip">
+    <div class="portrait">${S.svg("bolt",{size:56})}</div>
+    <div><p class="speaker">BOLT · AGENT</p><p class="text"><span id="dlg"></span><span class="cursor"></span></p></div>
+  </div>`;
+  const steps=stages.map((s,i)=>`<li class="step ${done[i]?"done":""}"><input type="checkbox" id="s${i}" data-i="${i}" ${done[i]?"checked":""} aria-label="Step ${i+1} done"><div class="who ${esc(s[0])}">${S.svg(S.ROLE[s[0]]||"explorer",{size:28})}${esc(WHO[s[0]]||s[0])}<span>${esc(s[1])}</span></div><label class="txt" for="s${i}">${esc(s[2])}</label></li>`).join("");
+
+  const nuances=eff.nuances.map(n=>`<li>${esc(n)}${baseNuances.has(n)?"":` <span class="foryou">FOR YOU</span>`}</li>`).join("");
+  const blockers=eff.blockers.map(b=>`<div class="bl"><b>${esc(b[0])}</b>${baseBlockers.has(b[0])?"":` <span class="foryou">FOR YOU</span>`}<br>${esc(b[1])}</div>`).join("");
+
+  $("app").innerHTML=`<a class="crumb" href="#/">← All apps</a>
+  <p class="chips" style="margin-bottom:10px">${levelChip(g.score)}</p>
+  <h1>${esc(g.name)}</h1><p class="lead" style="font-size:17px">${esc(g.verdict)}</p>
+  ${banner}
+  ${qHtml}
+  ${readiness}
+  <div class="panel">
+    <h2>YOUR CHECKLIST</h2>
+    ${routeHtml}
+    ${dialogHtml}
+    <p class="sm mu">Tick steps as you go. Progress is saved in this browser.</p>
+    <div class="xp"><div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div><span class="pixel">${ndone*XP_PER_STEP} XP</span><span class="sm mu">${ndone} of ${total} steps</span></div>
+    ${nextHtml}
+    <ol class="steps" style="list-style:none;padding:0;margin:0">${steps}</ol>
+  </div>
+  <div class="two">
+    <div class="box"><h3>Agent can</h3><ul>${g.can.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="box"><h3>You take over for</h3><ul>${g.you.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+  </div>
+  <div class="panel"><h2>WHAT CAN TRIP YOU UP</h2><ul class="plain">${nuances}</ul></div>
+  <div class="panel"><h2>IF YOU HIT A BLOCKER</h2>${blockers}</div>
+  <div class="panel"><h2>EVIDENCE</h2>
+    <p class="sm mu">${isAgent?"Sources were found by the agent's web search for this request. None was tested against a live console.":"Claims are tagged by how well they are supported. Nothing was tested against a live console: no accounts were created and no OAuth flow was run."}</p>
+    <div class="scr"><table class="ev">${g.ev.map(e=>{const t=TAG[e[1]]||TAG.unv;const u=safeUrl(e[2]);return `<tr><td>${esc(e[0])}</td><td class="tag ${t[0]}">${t[1]}</td><td>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">source</a>`:""}</td></tr>`}).join("")}</table></div>
+  </div>
+  <div class="actions"><button id="cp">Copy as Markdown</button><button class="ghost" id="cl">Copy link</button><button class="ghost" id="rs">Reset checklist</button>${isAgent&&state.health&&state.health.liveResearch?`<button class="ghost" id="rf">Re-research</button>`:""}<span id="cpm" class="sm mu" role="status"></span></div>
+  <p id="rfst" class="sm mu" role="status"></p>`;
+  if(scroll)window.scrollTo(0,0);
+  if(scroll)typeText($("dlg"),nextText);else $("dlg").textContent=nextText;
+  const walker=document.querySelector(".route .walker");
+  if(walker&&prevIdx!==nowIdx){requestAnimationFrame(()=>requestAnimationFrame(()=>{walker.style.left=pos(nowIdx)}))}
+  writeLS("oauthpath:pos:"+g.slug,nowIdx);
+  wireGuide(g);
+}
+function wireGuide(g){
+  const flash=t=>{const el=$("cpm");if(!el)return;el.textContent=t;setTimeout(()=>{if($("cpm"))$("cpm").textContent=""},2500)};
+  document.querySelectorAll("input[type=checkbox][data-i]").forEach(cb=>cb.addEventListener("change",()=>{
+    const before=readLS(PKEY(g.slug),[]).filter(Boolean).length;
+    const arr=readLS(PKEY(g.slug),[]);arr[+cb.dataset.i]=cb.checked;writeLS(PKEY(g.slug),arr);
+    const after=arr.filter(Boolean).length;
+    if(cb.checked&&after===g.stages.length&&before<g.stages.length){SND.play("fanfare");confetti()}
+    else SND.play(cb.checked?"coin":"tick");
+    guideView(g,false);
+  }));
+  document.querySelectorAll("input[type=radio]").forEach(r=>r.addEventListener("change",()=>{
+    SND.play("blip");
+    const a=readLS(AKEY(g.slug),{});a[r.name]=r.value;writeLS(AKEY(g.slug),a);guideView(g,false);
+  }));
+  const dbox=$("dlg-box");if(dbox)dbox.onclick=()=>{const d=$("dlg");if(d&&d.dataset.full){clearTimeout(typing);d.textContent=d.dataset.full}};
+  const ra=$("ra");if(ra)ra.onclick=()=>{writeLS(AKEY(g.slug),{});guideView(g,false)};
+  $("rs").onclick=()=>{writeLS(PKEY(g.slug),[]);guideView(g,false)};
+  $("cp").onclick=async()=>{const t=toMarkdown(g);try{await navigator.clipboard.writeText(t);flash("Copied.")}catch(_){flash("Copy failed. Select the text manually.")}};
+  $("cl").onclick=async()=>{try{await navigator.clipboard.writeText(location.href);flash("Link copied.")}catch(_){flash("Copy failed: "+location.href)}};
+  const rf=$("rf");if(rf)rf.onclick=()=>{generate(g.aliases&&g.aliases[0]||g.name,true)};
+}
+function toMarkdown(g){
+  const answers=readLS(AKEY(g.slug),{});
+  const eff=E.applyAnswers(g,g.questions||[],answers);
+  const lines=[`# ${g.name}: OAuth app setup`,"",g.verdict,"",`- Difficulty: ${eff.score}/5${eff.score!==g.score?" (adjusted for your answers)":""}`,`- Review outlook: ${approvalLabel[eff.approval]}`,`- Your time: ${g.handsOn}`,`- Provider wait: ${g.wait}`,`- Likely blocker: ${g.blocker}`,"","## Path",...g.stages.map(s=>`- [ ] **${WHO[s[0]]||s[0]}** (${s[1]}): ${s[2]}`),"","## Agent can",...g.can.map(x=>"- "+x),"","## You take over for",...g.you.map(x=>"- "+x),"","## Gotchas",...eff.nuances.map(x=>"- "+x),"","## Blockers",...eff.blockers.map(b=>`- **${b[0]}**: ${b[1]}`),"","## Evidence",...g.ev.map(e=>`- ${e[0]} [${(TAG[e[1]]||TAG.unv)[1]}]${safeUrl(e[2])?" "+e[2]:""}`),"",g.source==="library"?"_Reviewed 7 Dec 2026 against provider docs; not tested in a live console._":"_Researched by an agent via web search; not tested in a live console._"];
+  return lines.join("\n");
+}
+
+/* ---------- about ---------- */
+function about(){
+  $("app").innerHTML=`<a class="crumb" href="#/">← All apps</a>
+  <h1>How it works</h1>
+  <p class="lead">OAuth Path answers one question for developers: how hard is it to get my OAuth app ready, and how long will approval take?</p>
+  <div class="panel"><h2>WHAT EACH GUIDE SHOWS</h2><ul class="plain">
+    <li><b>Difficulty</b> on a 1–5 scale, adjusted by your answers.</li>
+    <li><b>Review outlook:</b> none found, possible, or likely. It only goes up as you answer questions.</li>
+    <li><b>Your time and the provider's wait,</b> with the sources behind them.</li>
+    <li><b>Who does each step:</b> You, the Agent, or the Provider.</li>
+    <li><b>Warnings and blockers,</b> marked "FOR YOU" when they come from your answers.</li></ul></div>
+  <div class="panel"><h2>HOW WE KNOW</h2><ul class="plain">
+    <li>Library guides are read from provider docs. Each claim is tagged as read in docs, secondary or inferred, or unverified.</li>
+    <li>New apps are researched by an agent that searches the provider's public docs. A source is marked "Found by agent search" only if the search really returned it.</li>
+    <li>Nothing is tested in a live provider console. No accounts are created and no OAuth flow is run.</li></ul></div>`;
+}
+
+/* ---------- motion and celebration ---------- */
+let typing=null;
+const reduceMotion=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+function typeText(el,text){
+  if(!el)return;
+  clearTimeout(typing);
+  el.dataset.full=text;
+  if(reduceMotion()){el.textContent=text;return}
+  let i=0;el.textContent="";
+  const step=()=>{
+    i++;el.textContent=text.slice(0,i);
+    if(i%3===0)SND.play("type");
+    if(i<text.length)typing=setTimeout(step,24);
+  };
+  step();
+}
+function confetti(){
+  if(reduceMotion())return;
+  const cols=["#facc15","#fb7185","#38bdf8","#4ade80","#a78bfa","#fb923c"];
+  for(let i=0;i<48;i++){
+    const d=document.createElement("i");
+    d.className="confetti";
+    d.style.left=(Math.random()*100)+"vw";
+    d.style.background=cols[i%cols.length];
+    d.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+    d.style.animationDelay=(Math.random()*0.5)+"s";
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),3800);
+  }
+}
+
+/* ---------- router ---------- */
+async function route(){
+  const h=location.hash||"";
+  const view=$("app");view.classList.remove("view");void view.offsetWidth;view.classList.add("view");
+  if(h==="#/about"){about();return}
+  const m=h.match(/^#\/g\/(.+)$/);
+  if(!m){home();return}
+  const slug=decodeURIComponent(m[1]);
+  try{
+    const data=await api("/api/guides/"+encodeURIComponent(slug));
+    guideView(data.guide);
+  }catch(e){
+    $("app").innerHTML=`<a class="crumb" href="#/">← All apps</a><h1>Not found</h1><p>${esc(e.message)}</p>`;
+  }
+}
+async function start(){
+  try{
+    const [health,list]=await Promise.all([api("/api/health"),api("/api/guides")]);
+    state.health=health;state.list=list.guides;setStatus();
+    const snd=$("snd"), mus=$("amb");
+    const paint=()=>{
+      const on=SND.isOn(), m=SND.isMusicOn();
+      snd.textContent=on?"SOUND ON":"SOUND OFF";snd.setAttribute("aria-pressed",String(on));
+      mus.textContent=m?"MUSIC ON":"MUSIC OFF";mus.setAttribute("aria-pressed",String(m));
+    };
+    snd.onclick=()=>{SND.setEnabled(!SND.isOn());paint()};
+    mus.onclick=()=>{if(!SND.isOn())SND.setEnabled(true);SND.setMusic(!SND.isMusicOn());paint()};
+    paint();
+  }catch(e){
+    const st=$("status");if(st){st.className="status off";st.textContent="Server offline"}
+    $("app").innerHTML=`<h1>Server not reachable</h1><p>This page needs the OAuth Path server running on this computer. Open a terminal in the project folder, run <code>npm start</code> (or <code>node server.js</code>), then refresh this page.</p><p class="sm mu">Address: ${esc(location.origin)}</p>`;
+    return;
+  }
+  addEventListener("hashchange",()=>{route()});
+  route();
+}
+start();
+</script></body></html>

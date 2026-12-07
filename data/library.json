@@ -1,0 +1,345 @@
+[
+  {
+    "slug": "github",
+    "name": "GitHub",
+    "aliases": ["github.com", "gh"],
+    "source": "library",
+    "reviewedOn": "2026-12-07",
+    "score": 1,
+    "approval": "none",
+    "verdict": "Self-serve. The OAuth app registration page describes no review step, so you can usually be working the same day.",
+    "handsOn": "≈15 min to register; ≈1–2 h to wire the flow",
+    "wait": "None described on the docs page read on 7 Dec 2026",
+    "blocker": "redirect_uri mismatch; organization SAML access",
+    "questions": [
+      {
+        "id": "gh_org",
+        "text": "Do you need to read or write organization repositories?",
+        "help": "Organization data is often behind SAML single sign-on, which blocks access until each user completes it.",
+        "options": [
+          { "value": "no", "label": "No, personal repositories only", "effects": {} },
+          { "value": "yes", "label": "Yes, organization repositories", "effects": {
+              "nuances": ["If an organization enforces SAML SSO, a user token has no access to that organization until the user completes SSO."],
+              "blockers": [["Organization repositories missing from the API", "Likely SAML SSO not completed, or the organization restricts third-party apps. The user or an organization owner must act. The agent can only detect the gap."]] } }
+        ]
+      },
+      {
+        "id": "gh_public",
+        "text": "Is the app a CLI, mobile app or single-page app?",
+        "help": "These apps cannot keep a client secret safely.",
+        "options": [
+          { "value": "no", "label": "No, it runs on a server I control", "effects": {} },
+          { "value": "yes", "label": "Yes, it is a public client", "effects": {
+              "nuances": ["Public clients cannot keep a secret. Use PKCE, or device flow for CLIs."] } }
+        ]
+      }
+    ],
+    "stages": [
+      ["you", "10 min", "Register: profile picture → Settings → Developer settings → OAuth apps → New OAuth App. Fill Application name, Homepage URL and Authorization callback URL (you can add up to 10). Optionally tick Enable Device Flow. Click Register application, then generate a client secret."],
+      ["agent", "30–60 min", "Prepare the exact field values, write the authorize and token-exchange code (add PKCE if the client is public), and run it against your own account."],
+      ["you", "5 min", "Click through the consent screen as a user; the agent checks the returned token against the API."],
+      ["provider", "—", "No review or approval step on the docs page read. Organization owners may still need to approve the app for organization data."]
+    ],
+    "nuances": [
+      "OAuth apps accept up to 10 callback URLs. Put your dev and production URLs on one app. The redirect_uri in each request must match one of them.",
+      "From 5 January 2027, newly registered OAuth apps on GitHub.com only support expiring user access tokens. Build token refresh in from the start.",
+      "GitHub recommends GitHub Apps over OAuth apps for finer permissions and short-lived tokens. Its best-practices page was not re-read for this update.",
+      "A user or organization can own up to 100 OAuth apps."
+    ],
+    "blockers": [
+      ["redirect_uri mismatch", "The redirect_uri must match a registered callback URL, including host, port and path. Add the exact URL to the callback list."]
+    ],
+    "can": ["Fill-in sheet for the registration form", "Generate and test the OAuth code", "Check token scopes against the API"],
+    "you": ["Create the app and client secret", "Grant consent", "Organization-owner approvals"],
+    "ev": [
+      ["Registration steps, up to 10 callback URLs, 100-app limit", "docs", "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"],
+      ["Expiring user tokens required for new apps from 5 Jan 2027", "docs", "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"],
+      ["No review step mentioned on that page", "est", ""],
+      ["GitHub Apps preferred; PKCE for public clients; SAML SSO note", "docs", "https://docs.github.com/en/enterprise-server@3.21/apps/oauth-apps/building-oauth-apps/best-practices-for-creating-an-oauth-app"],
+      ["Organization owners can restrict third-party apps", "unv", ""]
+    ]
+  },
+  {
+    "slug": "slack",
+    "name": "Slack",
+    "aliases": ["slack.com"],
+    "source": "library",
+    "reviewedOn": "2026-12-07",
+    "score": 3,
+    "approval": "maybe",
+    "verdict": "Quick to build for your own workspace. Distributing to other customers is the real work: Slack says the Marketplace is the proper channel, and unlisted apps are throttled.",
+    "handsOn": "≈1 h to first install",
+    "wait": "Marketplace review: preliminary part up to 10 business days; functional review up to 10 weeks for new submissions (Slack's review guide, checked 7 Dec 2026)",
+    "blocker": "Rate limits if not listed",
+    "questions": [
+      {
+        "id": "slack_distribution",
+        "text": "Will other companies install the app?",
+        "help": "Non-Marketplace apps distributed to other companies get much lower rate limits on some methods.",
+        "options": [
+          { "value": "internal", "label": "No, only inside my own workspace", "effects": {} },
+          { "value": "customers", "label": "Yes, other companies will install it", "effects": {
+              "difficultyDelta": 1,
+              "approval": "likely",
+              "nuances": ["Commercially distributed apps outside the Marketplace: conversations.history and conversations.replies drop to 1 request/min. Plan to list on the Marketplace or build one internal app per customer."],
+              "blockers": [["ratelimited on conversations.history", "You are probably a non-Marketplace distributed app. Options: list on the Marketplace, or build as an internal app per customer."]] } }
+        ]
+      }
+    ],
+    "stages": [
+      ["you", "15 min", "Create the app (a manifest speeds this up), set redirect URLs and scopes, and install it on your own workspace."],
+      ["agent", "1–2 h", "Build and test the OAuth v2 install flow and token storage."],
+      ["you", "Days", "If you will sell or distribute commercially: prepare and submit for Marketplace review."],
+      ["provider", "Up to 10 weeks", "Slack reviews the listing: a preliminary review of up to 10 business days, then a functional review of up to 10 weeks for new submissions."]
+    ],
+    "nuances": [
+      "Slack's API terms say the Marketplace is the only appropriate channel for commercially distributing apps built on its APIs.",
+      "The rate-limit change applies to apps created after 29 May 2025 and to new installs. Slack's current page says existing installations of unlisted, distributed apps are not affected, but an older 2025 entry gave 3 March 2026. Check your own install date before relying on either.",
+      "Internal apps built for a customer's own workspace keep 1,000 objects at 50+ requests/min.",
+      "If your app never calls those two methods, you may not notice the change.",
+      "Listing needs 10 or more active workspaces and 20 or more monthly active users. Current docs say apps below that are unsuitable. An older 2025 entry said 5 workspaces; the current page says 10."
+    ],
+    "blockers": [
+      ["Cannot list: not enough installs", "Check Slack's current entry requirements. They were being changed."]
+    ],
+    "can": ["Draft the manifest", "Implement and test the install flow", "Detect which rate-limit tier you are on from 429 responses"],
+    "you": ["Create and install the app", "Marketplace submission and reviewer replies"],
+    "ev": [
+      ["Rate-limit change, numbers and dates", "docs", "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps"],
+      ["Marketplace as the only commercial channel", "docs", "https://api.slack.com/changelog/20240315"],
+      ["Marketplace review timeline and listing requirements (10 business days preliminary, 10 weeks functional)", "docs", "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide.md"]
+    ]
+  },
+  {
+    "slug": "google-gmail",
+    "name": "Google (Gmail)",
+    "aliases": ["gmail", "google", "google cloud", "google workspace", "google oauth", "googleapis"],
+    "source": "library",
+    "reviewedOn": "2026-12-07",
+    "score": 4,
+    "approval": "likely",
+    "verdict": "Easy to prototype, slow to launch. Gmail read and modify scopes are restricted: they need verification and, if the data touches your servers, an annual third-party security assessment.",
+    "handsOn": "≈1 h for test mode; days to prepare the submission",
+    "wait": "Sensitive scopes: ≈10 business days (Google FAQ). Restricted scopes: about 6 weeks per the FAQ table, plus the assessment. Treat the 6 weeks as an estimate.",
+    "blocker": "Restricted-scope verification + security assessment",
+    "questions": [
+      {
+        "id": "gmail_restricted",
+        "text": "Do you need to read, modify or compose Gmail?",
+        "help": "These Gmail scopes are restricted. Sending-only and label-only access are less strict.",
+        "options": [
+          { "value": "no", "label": "No, Google Calendar, Drive or sign-in only", "effects": {
+              "difficultyDelta": -1,
+              "nuances": ["Sensitive scopes still need verification (about 10 business days). Check which scope each feature really needs."] } },
+          { "value": "send", "label": "Only sending mail (gmail.send)", "effects": {
+              "nuances": ["gmail.send is a sensitive scope: it still needs verification, but not the restricted-scope security assessment."] } },
+          { "value": "yes", "label": "Yes, read, modify or compose", "effects": {
+              "difficultyDelta": 0,
+              "approval": "likely",
+              "nuances": ["Restricted Gmail scopes need verification, and a security assessment if your servers store or transmit the data. Google's FAQ table gives about 6 weeks."] } }
+        ]
+      }
+    ],
+    "stages": [
+      ["you", "1 h", "Create a Cloud project, configure the consent screen, create an OAuth client. Keep the app in Testing while you build; Google lists testing as exempt from verification."],
+      ["agent", "1–2 h", "Implement and test the flow with your own account; map each feature to the least-permissive scope."],
+      ["you", "Days", "Prepare the submission: a working homepage, a privacy policy that meets the Limited Use requirements, accurate branding, and scopes declared on the Data Access page."],
+      ["provider", "Weeks", "Verification, then the security assessment by an approved assessor, repeated every 12 months."]
+    ],
+    "nuances": [
+      "Google's FAQ gives about 6 weeks for restricted-scope verification and 10 business days for sensitive scopes. The FAQ table is garbled in the source, so the 6 weeks may cover the whole process. Google's developer page says only 'several weeks'.",
+      "Eight Gmail scopes are restricted, including gmail.readonly, gmail.modify and gmail.compose (secondary source: Nylas). gmail.send is sensitive, and gmail.labels is not restricted.",
+      "Every Cloud project that requests restricted scopes must be verified, and all its OAuth clients must be ready.",
+      "A Play Store or Facebook page is not a valid app homepage.",
+      "Adding a restricted scope later can trigger reassessment.",
+      "The cost of the security assessment was not verified.",
+      "Shortcut: some providers run an already-verified shared Google app. You trade control and branding for skipping the wait."
+    ],
+    "blockers": [
+      ["Rejected, scope not approved", "Users lose access to those scopes. Narrow to less-permissive scopes, fix policy gaps, and reapply."],
+      ["Unsure whether the security assessment applies", "Google ties it to storing or transmitting restricted-scope data on a server. If your design keeps that data off your servers, confirm with the verification team."]
+    ],
+    "can": ["Map features to minimum scopes", "Draft the scope-justification text", "Audit privacy-policy wording against Limited Use"],
+    "you": ["Cloud console and domain ownership", "Demo video and submission", "Pay for and complete the assessment"],
+    "ev": [
+      ["Verification requirements, 12-month renewal, exceptions (testing, personal, internal)", "docs", "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"],
+      ["Sensitive 10 business days vs restricted about 6 weeks (table garbled in source)", "est", "https://support.google.com/cloud/answer/13463817"],
+      ["Eight restricted Gmail scopes; gmail.send is sensitive", "est", "https://developer.nylas.com/docs/dev-guide/provider-guides/google/google-verification-security-assessment-guide"],
+      ["Testing-mode refresh tokens expire after 7 days", "unv", ""],
+      ["Assessment pricing", "unv", ""]
+    ]
+  },
+  {
+    "slug": "linkedin",
+    "name": "LinkedIn",
+    "aliases": ["linkedin.com"],
+    "source": "library",
+    "reviewedOn": "2026-12-07",
+    "score": 4,
+    "approval": "likely",
+    "verdict": "Gated by use case. Basic sign-in is lightweight. Posting as a company page needs a vetted product, a legal organization and a screen-recorded demo.",
+    "handsOn": "≈1 h to create; days to prepare the access request",
+    "wait": "Not documented. A vetting survey has a 21-day deadline",
+    "blocker": "Vetted Community Management API",
+    "questions": [
+      {
+        "id": "li_company",
+        "text": "Does the agent need to post or manage content as a company page?",
+        "help": "Company-page access is what triggers the Community Management vetting.",
+        "options": [
+          { "value": "no", "label": "No, sign-in and profile only", "effects": {
+              "difficultyDelta": -2,
+              "approval": "maybe",
+              "nuances": ["Sign In with LinkedIn is lightweight. Check that the products you request are approved for your app tier."] } },
+          { "value": "yes", "label": "Yes, company pages", "effects": {
+              "approval": "likely",
+              "nuances": ["Company-page access needs Community Management vetting: a legal organization, a commercial use case and a screencast."] } }
+        ]
+      }
+    ],
+    "stages": [
+      ["you", "1 h", "Create the app and link a verified company page. Request lightweight products (Sign In with LinkedIn, Share on LinkedIn) as needed."],
+      ["you", "Days", "For Community Management: create a new app that holds no other product, then apply for Development tier with company, use case and test credentials."],
+      ["provider", "Not stated", "Vetting. Complete the survey within 21 days of it being triggered. Microsoft states no approval timeline for Community Management."],
+      ["you", "Days", "Standard tier: record a screencast of the full OAuth flow and each use case, then submit."]
+    ],
+    "nuances": [
+      "The docs say some business lines get immediate access while others need vetting and use-case review.",
+      "Community Management API: registered legal organizations and commercial use cases only.",
+      "You need a verified company page and domain, and the app must be verified by that page.",
+      "The product must be the only one on its developer app. If the request button is grayed out, create a new app.",
+      "Posting as an organization requires Community Management App Review (per n8n's docs).",
+      "Development-tier limits: 500 requests per app and 100 per member."
+    ],
+    "blockers": [
+      ["Request button grayed out", "The app already has another product or a pending request. Create a new app on the same company page."],
+      ["Survey not completed", "Use Reapply in the Developer Portal."],
+      ["403 Forbidden", "Check My Apps → Products shows Approved for the product you need."]
+    ],
+    "can": ["Prepare the use-case write-up", "Script the demo flow for the recording", "Test calls and diagnose 403s"],
+    "you": ["Company page verification", "Screen recording", "Answering the vetting survey"],
+    "ev": [
+      ["Vetting, legal-organization requirement, screencast, test credentials", "docs", "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review"],
+      ["Grayed-out button, 21-day survey, 403 checks", "docs", "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide"],
+      ["Development-tier limits; single-product rule", "docs", "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/community-management-overview"],
+      ["No approval timeline stated for Community Management (checked 7 Dec 2026)", "docs", "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review"]
+    ]
+  },
+  {
+    "slug": "microsoft-entra",
+    "name": "Microsoft (Entra ID / Microsoft 365)",
+    "aliases": ["microsoft", "entra", "entra id", "azure ad", "azure active directory", "microsoft 365", "office 365", "microsoft graph"],
+    "source": "library",
+    "reviewedOn": "2026-12-07",
+    "score": 2,
+    "approval": "maybe",
+    "verdict": "Self-serve for your own company. Other companies' users can connect once the app is multi-tenant, and admin-only permissions need a tenant administrator to consent.",
+    "handsOn": "≈30 min to register; ≈1–2 h to wire the flow",
+    "wait": "No consent review timeline stated. Publisher verification: 'minutes' for developers who already meet the requirements; other timelines not stated",
+    "blocker": "Admin consent for high-privilege permissions",
+    "questions": [
+      {
+        "id": "ms_tenant",
+        "text": "Will users from other organizations (other Microsoft tenants) sign in?",
+        "help": "Other tenants need a multi-tenant app and, usually, their own admin's consent.",
+        "options": [
+          { "value": "no", "label": "No, only users in my own tenant", "effects": {} },
+          { "value": "yes", "label": "Yes, users from other tenants", "effects": {
+              "difficultyDelta": 1,
+              "approval": "maybe",
+              "nuances": ["Publisher verification shows a verified badge in the consent prompt. The docs read do not say it is required for consent, but risk-based step-up consent can block users from consenting to some unverified multi-tenant apps."],
+              "blockers": [["Other tenants cannot sign in", "The app is single-tenant. Change supported account types to 'Accounts in any organizational directory' and set a globally unique App ID URI."]] } }
+        ]
+      },
+      {
+        "id": "ms_admin",
+        "text": "Do you need admin-only permissions (for example, app-only access or writing directory data)?",
+        "help": "Admin-only permissions always need a tenant administrator's consent.",
+        "options": [
+          { "value": "no", "label": "No, delegated user permissions only", "effects": {} },
+          { "value": "yes", "label": "Yes, admin-only permissions", "effects": {
+              "difficultyDelta": 1,
+              "approval": "likely",
+              "nuances": ["App-only permissions always require a tenant administrator's consent. Some delegated permissions also need it; the Microsoft Graph permissions reference lists which."],
+              "blockers": [["Users see 'admin approval required'", "The permission needs a tenant administrator. Ask an admin to consent, or request only user-consentable permissions."]] } }
+        ]
+      }
+    ],
+    "stages": [
+      ["you", "15 min", "Sign in to the Microsoft Entra admin center (at least Application Developer). Go to Entra ID → App registrations → New registration. Set a name and supported account types (single tenant is recommended for most apps), then Register and record the Application (client) ID."],
+      ["agent", "1–2 h", "Add redirect URIs and a client secret, write the authorization code flow, call Microsoft Graph with delegated permissions, and test with your own account."],
+      ["you", "Days", "If other tenants will sign in: convert to multi-tenant, set the App ID URI, and optionally complete publisher verification (a Microsoft AI Cloud Partner Program account, a verified domain and MFA)."],
+      ["provider", "Varies", "Users consent at first sign-in. Admin-only permissions need a tenant administrator's consent. Publisher verification takes minutes for developers who already meet the requirements; other review timelines were not stated."]
+    ],
+    "nuances": [
+      "New registrations are hidden from My Apps by default. Set 'Visible to users?' to Yes under Enterprise apps → Properties.",
+      "A tenant can turn off user consent, which forces admin consent for everyone in that tenant. Check the tenant's settings before promising self-serve access.",
+      "Publisher verification is not supported in national clouds or Azure AD B2C tenants.",
+      "The docs read do not cover redirect URI rules for localhost or wildcards. Confirm them in the portal before you register."
+    ],
+    "blockers": [
+      ["Redirect URI rejected", "Redirect URI rules were not confirmed from the docs read. Register the exact URL you use, and check the portal's validation message."]
+    ],
+    "can": ["Fill-in sheet for the registration fields", "Write and test the authorization code flow", "List which permissions need admin consent"],
+    "you": ["Create the registration and any admin consent", "Publisher verification setup (partner account, domain)", "Admin-side consent decisions"],
+    "ev": [
+      ["Registration steps and account-type options", "docs", "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app"],
+      ["Multi-tenant conversion, globally unique App ID URI, admin consent for app-only permissions", "docs", "https://learn.microsoft.com/en-us/entra/identity-platform/howto-convert-app-to-be-multi-tenant"],
+      ["Publisher verification requirements and the verified badge", "docs", "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview"],
+      ["Admin consent configuration page", "unv", ""],
+      ["Redirect URI rules (localhost, wildcards)", "unv", ""]
+    ]
+  },
+  {
+    "slug": "notion",
+    "name": "Notion",
+    "aliases": ["notion.so", "notion.com", "notion"],
+    "source": "library",
+    "reviewedOn": "2026-12-07",
+    "score": 2,
+    "approval": "maybe",
+    "verdict": "Quick to build for your own workspace. Public integrations need a Notion security review, and a Marketplace listing is a separate, optional review.",
+    "handsOn": "≈30 min to create the connection; ≈1–2 h to wire OAuth",
+    "wait": "Marketplace listing review: 5–10 business days, stated in Notion's listing FAQ. Security review timeline not stated",
+    "blocker": "Public connections need a security review before listing",
+    "questions": [
+      {
+        "id": "notion_public",
+        "text": "Will other workspaces install the integration?",
+        "help": "Internal integrations use one token for one workspace. Public integrations use OAuth, and every user authorizes separately.",
+        "options": [
+          { "value": "internal", "label": "No, only my own workspace", "effects": {} },
+          { "value": "public", "label": "Yes, other workspaces will install it", "effects": {
+              "difficultyDelta": 1,
+              "approval": "likely",
+              "nuances": ["A public connection must pass a Notion security review before Marketplace listing. Listing is optional: the OAuth flow works without it."],
+              "blockers": [["Listing rejected", "Rejected listings get feedback and can be resubmitted. Fix the feedback and resubmit."]] } }
+        ]
+      }
+    ],
+    "stages": [
+      ["you", "15 min", "In the Developer portal, select New connection, choose the OAuth authentication method, add redirect URIs, set 'Installable in' to 'Any workspace' if others will install it, then create it. Copy the client ID and secret from the Configuration tab."],
+      ["agent", "1–2 h", "Build the authorization URL (client_id, redirect_uri, response_type=code, owner=user), exchange the code with HTTP Basic auth, and store the access and refresh tokens for each user."],
+      ["you", "Days", "Test in your development workspace. If you are listing publicly: add a name, description, category, tags, images and logo, then submit."],
+      ["provider", "5–10 business days (listing)", "Notion's security review, then the listing review. Notion states 5–10 business days for the listing review, by email."]
+    ],
+    "nuances": [
+      "Internal connections use a static token for one workspace. Public connections use OAuth and act for the authorizing user.",
+      "The page picker shows only pages the user has full access to. Your app must handle cancellation (error=access_denied).",
+      "Refresh tokens are replaced on refresh: store the new access and refresh tokens after every authorization and refresh.",
+      "Token lifetime and rate limits were not confirmed from the pages read."
+    ],
+    "blockers": [
+      ["User cancels the page picker", "The redirect comes back with error=access_denied. Show the user what to share and offer to try again."],
+      ["Some pages are missing", "The user lacks full access to those pages, so they are not offered in the picker. The user must get full access, then authorize again."]
+    ],
+    "can": ["Draft the OAuth code and token storage", "Check redirect and error handling", "Draft the listing text"],
+    "you": ["Create the connection in the developer portal", "Choose the installable scope", "Submit the listing and answer reviewer feedback"],
+    "ev": [
+      ["Authorization URL parameters, token exchange, refresh token rotation", "docs", "https://developers.notion.com/guides/get-started/authorization"],
+      ["Internal vs public connections; creating the connection; 'Any workspace' scope", "docs", "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"],
+      ["Listing requirements; 5–10 business days listing review; listing is optional", "docs", "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing"],
+      ["Token lifetime and rate limits", "unv", ""]
+    ]
+  }
+]
