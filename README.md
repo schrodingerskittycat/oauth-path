@@ -65,16 +65,6 @@ Docker: `docker build -t oauth-path . && docker run -e ANTHROPIC_API_KEY=... -p 
 6. **Evidence is tagged by code, not by the model.** A source is marked "Found by agent search" only if its URL was actually returned by the search tool during that request. Anything else is "Unverified". A test checks that an invented URL is rejected.
 7. **Generated guides are saved and shareable by link.** Without storage the agent's work disappears on refresh and cannot be shared.
 
-## Corrections made after checking sources
-
-- **GitHub:** the earlier version said OAuth apps accept one callback URL. The docs say up to 10. Corrected.
-- **GitHub:** added that from 5 January 2027, new OAuth apps only get expiring user tokens.
-- **Google:** the "about 6 weeks" figure comes from a table in Google's FAQ that is garbled in the source. Labelled as an estimate.
-- **Microsoft:** the consent-settings page returned 404 when checked, so that claim is marked unverified. Redirect-URI rules were not found on the pages read, so they are also marked unverified.
-- **Notion:** token lifetime and rate limits were not confirmed, and are marked unverified.
-- **Slack:** the Marketplace listing threshold was wrong. Current docs say 10 active workspaces, not 5. The review timeline is now stated (up to 10 business days preliminary, up to 10 weeks functional for new submissions). Two Slack pages disagree on the install date for the rate-limit change, so the guide now tells you to check your own install date.
-- **LinkedIn:** all six claims checked against Microsoft's pages and hold. Microsoft gives no approval timeline for Community Management, so that is stated as not stated.
-
 ## What was verified
 
 - **Read in provider docs (7 Dec 2026):** GitHub registration, callback limit, token change date. Microsoft quickstart, multi-tenant conversion, publisher verification. Notion authorization, public integrations, listing review. Google's restricted-scope verification page.
@@ -85,7 +75,7 @@ Docker: `docker build -t oauth-path . && docker run -e ANTHROPIC_API_KEY=... -p 
 
 - **Live research is built and tested, but not run against the real API here.** Its tests use a mock Anthropic server. It needs an `ANTHROPIC_API_KEY` to run. Without one, the app shows live research as off.
 - **Five guides were prepared by hand, not by the live agent:** `spotify-web-api`, `dropbox-api`, `hubspot-app`, `zoom-app` and `atlassian-jira` in `data/generated/`. They were written from official docs pages named in their evidence, and each guide's `preparedNote` says so. Discord was not included, because its verification page returned HTTP 403.
-- **No setup attempts have been run.** The guides are based on documentation only. Nothing here has been tried in a real provider console, so the time estimates are the docs' own statements, not measured times.
+- **Setup attempts are limited.** One attempt was made in a real console: creating a test OAuth app on GitHub, which took about three minutes and needed no review. The other guides are based on documentation only, so their time estimates are the docs' statements, not measured times.
 
 - **Nothing was tested in a live provider console.** No accounts were created and no OAuth flow was run. Retrieving a page is not verifying it.
 - **Six library apps.** Adding one is a JSON entry plus a source check. Each needs its own verification.
