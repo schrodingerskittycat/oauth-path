@@ -69,6 +69,42 @@ test("every guide in the library answers a timing question", () => {
   }
 });
 
+test("with a key, the model answers from the guide and sees only that guide", async () => {
+  let sent = null;
+  const fakeFetch = async (url, opts) => {
+    sent = JSON.parse(opts.body);
+    return { ok: true, json: async () => ({ content: [{ type: "text", text: "Step 2 covers signing in." }] }) };
+  };
+  const server = createServer({ apiKey: "test-key", fetchImpl: fakeFetch, dataDir });
+  await new Promise((r) => server.listen(0, r));
+  const base = "http://localhost:" + server.address().port;
+  try {
+    const r = await fetch(base + "/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug: "dropbox-api", question: "how do I log in?" }) });
+    const d = await r.json();
+    assert.equal(d.mode, "model");
+    assert.equal(d.text, "Step 2 covers signing in.");
+    assert.match(sent.messages[0].content, /Dropbox API|dropbox/i);
+    assert.doesNotMatch(sent.messages[0].content, /zoom|hubspot/i);
+  } finally {
+    server.close();
+  }
+});
+
+test("if the model call fails, the guide-text answer is used", async () => {
+  const failing = async () => ({ ok: false, status: 500, json: async () => ({}) });
+  const server = createServer({ apiKey: "test-key", fetchImpl: failing, dataDir });
+  await new Promise((r) => server.listen(0, r));
+  const base = "http://localhost:" + server.address().port;
+  try {
+    const r = await fetch(base + "/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug: "dropbox-api", question: "what is step 1?" }) });
+    const d = await r.json();
+    assert.equal(d.mode, "guide");
+    assert.equal(d.step, 1);
+  } finally {
+    server.close();
+  }
+});
+
 test("chat endpoint answers from the guide with no key", async () => {
   const server = createServer({ apiKey: "" });
   await new Promise((r) => server.listen(0, r));
