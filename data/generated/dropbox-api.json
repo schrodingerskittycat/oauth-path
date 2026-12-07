@@ -1,0 +1,44 @@
+{
+  "slug": "dropbox-api",
+  "name": "Dropbox API",
+  "aliases": ["Dropbox", "Dropbox API", "dropbox developer"],
+  "source": "agent",
+  "preparedNote": "Prepared from official Dropbox docs during the build, not by the live agent. Re-run live research with a key to refresh.",
+  "generatedAt": "2026-12-07T00:00:00.000Z",
+  "score": 3,
+  "verdict": "A new app starts in development and links only your own account. You can add up to 500 users, but after 50 linked users you have two weeks to apply for production, and linking freezes until it is approved.",
+  "handsOn": "Create the app in the App Console, choose scopes on the Permissions tab, and enable additional users.",
+  "wait": "unknown",
+  "blocker": "After 50 linked users, new users cannot link until production status is approved. The page does not state a review duration.",
+  "stages": [
+    ["you", "minutes", "Create a Dropbox API app in the App Console. It starts with development status."],
+    ["you", "minutes", "Choose the access level on the Permissions tab: App folder or Full Dropbox. Request the least privilege you need."],
+    ["you", "minutes", "Add an icon on the Branding tab, then enable additional users (up to 500 in development)."],
+    ["you", "two weeks", "After 50 users link, apply for production from the Settings tab within two weeks."],
+    ["provider", "unknown", "Dropbox reviews the app against its branding guidelines and terms. No duration is stated on the page."]
+  ],
+  "nuances": [
+    "Saving changes to scopes does not affect existing access tokens.",
+    "Early review is possible through a 'Request early review' field if you can justify it.",
+    "Submissions are not reviewed until the app has linked at least 50 users."
+  ],
+  "blockers": [
+    ["New users cannot link after 50 are reached", "Apply for production within two weeks of the 50th user, or the freeze stays in place until approval."],
+    ["Production application is rejected", "Meet the branding guidelines and terms, and make sure the app has an icon before applying."]
+  ],
+  "can": [
+    "Link up to 500 users while in development",
+    "Choose App folder or Full Dropbox access",
+    "Apply for production once 50 users are linked"
+  ],
+  "you": [
+    "Request only the least privileged access you need",
+    "Add an app icon before you apply for production",
+    "Track linked users against the 50-user trigger and the two-week window"
+  ],
+  "ev": [
+    ["A new app is given development status and can be linked only to your own account", "docs", "https://docs.dropboxapi.com/dropbox-api/docs/developer-resources/developer-guide"],
+    ["Up to 500 total users can link in development", "docs", "https://docs.dropboxapi.com/dropbox-api/docs/developer-resources/developer-guide"],
+    ["After 50 linked users, two weeks to apply for production, then linking is frozen until approval", "docs", "https://docs.dropboxapi.com/dropbox-api/docs/developer-resources/developer-guide"]
+  ]
+}

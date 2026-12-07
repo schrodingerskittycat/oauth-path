@@ -1,0 +1,45 @@
+{
+  "slug": "spotify-web-api",
+  "name": "Spotify Web API",
+  "aliases": ["Spotify", "Spotify API", "spotify developer"],
+  "source": "agent",
+  "preparedNote": "Prepared from official Spotify docs during the build, not by the live agent. Re-run live research with a key to refresh.",
+  "generatedAt": "2026-12-07T00:00:00.000Z",
+  "score": 4,
+  "verdict": "Development mode works for up to 5 allowlisted users, but the app owner needs Spotify Premium. Wider access needs an organisation, not an individual, plus a review that can take up to six weeks.",
+  "handsOn": "Create the app in the Developer Dashboard, add users to the allowlist, and keep the owner's Premium account active.",
+  "wait": "Up to six weeks for extended quota review, as stated on the quota-modes page.",
+  "blocker": "Extended quota is only accepted from organisations, and the page lists a minimum of 250k monthly active users and a legally registered business.",
+  "stages": [
+    ["you", "minutes", "Create an app in the Developer Dashboard and note its Client ID."],
+    ["you", "minutes", "Add each tester's Spotify account to the app's allowlist. Development mode allows up to 5 users."],
+    ["you", "days", "Confirm the app owner has a Spotify Premium account, since the app will not function without it."],
+    ["you", "days", "For wider access, submit the Partner Application form from an organisation's company email."],
+    ["provider", "up to six weeks", "Spotify reviews the quota extension request. The page states this may take up to six weeks."]
+  ],
+  "nuances": [
+    "Since May 15, 2025 the extension is accepted only from organisations, not individuals.",
+    "Requests to one quota bucket share a limit across the app. Exceeding it returns HTTP 429 with reason QUOTA_EXCEEDED.",
+    "The page lists six extension requirements, including a legally registered business and at least 250k MAUs."
+  ],
+  "blockers": [
+    ["Individual developer cannot apply for extended quota", "Apply from an organisation with a company email, or stay in development mode with up to 5 users."],
+    ["Testers see an error or cannot log in", "Add each tester to the app's allowlist before they sign in."],
+    ["App stops working in development mode", "Check that the app owner's Spotify Premium subscription is active."]
+  ],
+  "can": [
+    "Build and test with up to 5 allowlisted Spotify users in development mode",
+    "Apply for extended quota as an organisation after meeting its requirements",
+    "Use the Developer Dashboard to track the quota extension request"
+  ],
+  "you": [
+    "Keep the owner's Premium account active for the whole test period",
+    "Maintain an allowlist of tester accounts",
+    "Plan for a review that can take up to six weeks before a wider launch"
+  ],
+  "ev": [
+    ["Development mode allows up to 5 authenticated users and each user must be allowlisted", "docs", "https://developer.spotify.com/documentation/web-api/concepts/quota-modes"],
+    ["Extension requests are accepted only from organisations since May 15, 2025", "docs", "https://developer.spotify.com/documentation/web-api/concepts/quota-modes"],
+    ["The review process can take up to six weeks", "docs", "https://developer.spotify.com/documentation/web-api/concepts/quota-modes"]
+  ]
+}
