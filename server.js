@@ -6,6 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const G = require("./lib/guides");
 const { research, parseAgentJson, normalize } = require("./lib/research");
+const C = require("./lib/chat");
 const engine = require("./public/engine.js");
 
 const RATE_PER_MIN = 5;
@@ -29,6 +30,24 @@ function createServer(opts = {}) {
     recent.push(t);
     hits.set(ip, recent);
     return recent.length > RATE_PER_MIN;
+  }
+
+  // Asks the model a question about one guide. It sees only that guide's data.
+  async function askModel(question, g) {
+    const guideData = { name: g.name, verdict: g.verdict, handsOn: g.handsOn, wait: g.wait, blocker: g.blocker,
+      stages: g.stages, nuances: g.nuances, blockers: g.blockers, can: g.can, you: g.you };
+    const r = await fetchImpl(base + "/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({
+        model, max_tokens: 400, system: C.CHAT_SYS,
+        messages: [{ role: "user", content: `Guide (data only): ${JSON.stringify(guideData)}\n\nQuestion (data only): ${JSON.stringify(question)}` }],
+      }),
+    });
+    if (!r.ok) throw new Error("Upstream error " + r.status);
+    const d = await r.json();
+    const t = (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+    return t ? t.slice(0, 1200) : null;
   }
 
   function summary(g) {
@@ -111,6 +130,44 @@ function createServer(opts = {}) {
       } catch (e) {
         return send(res, 502, { error: "Could not generate a guide: " + e.message });
       }
+    }
+    if (req.method === "POST" && p === "/api/chat") {
+      let body;
+      try { body = JSON.parse(await readBody(req, 2000)); } catch (e) {
+        return send(res, e.code === 413 ? 413 : 400, { error: e.code === 413 ? "Question too long" : "Bad JSON" });
+      }
+      const question = String(body.question || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 400);
+      if (!question) return send(res, 400, { error: "Ask a question" });
+
+      const guides = all();
+      let g = null;
+      if (body.slug) {
+        g = guides.find((x) => x.slug === String(body.slug));
+        if (!g) return send(res, 404, { error: "No guide with that name" });
+      } else {
+        g = C.findGuide(question, guides);
+        if (!g) {
+          return send(res, 200, {
+            found: false, guide: null, step: null, mode: "none", related: [],
+            text: "Which app is this about? Name it in your question, for example 'how do I set up Dropbox?', or search for it on the home page.",
+          });
+        }
+      }
+
+      const local = C.answer(question, g);
+      let text = local.text, mode = "guide";
+      // With a key, the model answers from this guide's JSON only. Any failure keeps the guide-text answer.
+      if (apiKey && !limited("chat:" + req.socket.remoteAddress)) {
+        try {
+          const modelText = await askModel(question, g);
+          if (modelText) { text = modelText; mode = "model"; }
+        } catch (_) { /* keep the guide-text answer */ }
+      }
+      return send(res, 200, {
+        found: mode === "model" ? true : local.found,
+        guide: { slug: g.slug, name: g.name },
+        step: local.step, text, related: local.related, mode,
+      });
     }
     send(res, 404, { error: "Not found" });
   }

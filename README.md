@@ -71,7 +71,18 @@ Docker: `docker build -t oauth-path . && docker run -e ANTHROPIC_API_KEY=... -p 
 - **Tested in this build:** 27 automated tests (engine logic, search, storage, server with a mock Anthropic API). In the browser: search, the not-found path, checklist persistence, and answers updating the readiness panel with no console errors.
 - **Not tested:** live generation against the real Anthropic API, because no API key was available in the build environment. Run one live search yourself before relying on it.
 
+## Ask a question (chat)
+
+The "ASK" button opens a chat. On a guide page it answers about that guide, for example "how do I log in?", "how long will approval take?" or "what is step 3?". Elsewhere, name the app in your question.
+
+- **Without an API key:** answers come from the guide's own text, matched by keyword with common synonyms (log in, sign in, authorize). If nothing matches, it says so rather than guessing.
+- **With an API key:** the model answers from that guide's data only. If the model call fails, the guide-text answer is used.
+
+Apps that are not in the library cannot be answered until a guide exists for them.
+
 ## Limitations
+
+- **The chat matches keywords, not meaning, when no key is set.** A question phrased very differently from the guide may get "I couldn't find that". Try a step number or a single keyword.
 
 - **Live research is built and tested, but not run against the real API here.** Its tests use a mock Anthropic server. It needs an `ANTHROPIC_API_KEY` to run. Without one, the app shows live research as off.
 - **Five guides were prepared by hand, not by the live agent:** `spotify-web-api`, `dropbox-api`, `hubspot-app`, `zoom-app` and `atlassian-jira` in `data/generated/`. They were written from official docs pages named in their evidence, and each guide's `preparedNote` says so. Discord was not included, because its verification page returned HTTP 403.

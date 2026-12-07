@@ -282,6 +282,24 @@ footer p{margin:0}
   .step .who{grid-column:2}.step .txt{grid-column:2}
   .hero .lead{font-size:16px}
 }
+details.fold>summary{cursor:pointer;list-style:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary h2::after{content:"  \25B8";color:#94a3b8}
+details.fold[open]>summary h2::after{content:"  \25BE"}
+.chat-fab{position:fixed;right:18px;bottom:18px;z-index:50;font-family:"Press Start 2P",monospace;font-size:11px;padding:12px 14px;border:0;border-radius:10px;background:linear-gradient(135deg,#facc15,#fb923c);color:#1e1b4b;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.chat{position:fixed;right:18px;bottom:72px;width:min(360px,calc(100vw - 36px));max-height:62vh;display:flex;flex-direction:column;background:#0b1224;border:1px solid #334155;border-radius:14px;z-index:51;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.chat[hidden]{display:none}
+.chat>header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #1e293b}
+.chat-log{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:140px}
+.msg{max-width:88%;padding:8px 10px;border-radius:10px;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:#1e3a8a;color:#e0e7ff}
+.msg.bot{align-self:flex-start;background:#111c33;color:#e2e8f0;border:1px solid #1e293b}
+.msg small{display:block;margin-top:6px;color:#94a3b8;font-size:12px}
+.chat-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+.chat-chips button{font-size:12px;padding:5px 9px;border-radius:999px;border:1px solid #334155;background:transparent;color:#cbd5e1;cursor:pointer}
+#chat-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #1e293b}
+#chat-form input{flex:1;min-width:0;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#050a18;color:#e2e8f0;font:inherit}
+#chat-form button{padding:9px 12px;border-radius:8px;border:0;background:#facc15;color:#1e1b4b;font-family:"Press Start 2P",monospace;font-size:10px;cursor:pointer}
 </style></head><body>
 <header class="top"><div class="top-in">
   <a class="brand" href="#/" aria-label="OAuth Path home"><span class="coin" aria-hidden="true"></span><span class="pixel">OAuth Path</span></a>
@@ -294,6 +312,13 @@ footer p{margin:0}
   <p>Guides are reviewed against provider docs on 7 Dec 2026. Nothing here was tested in a live provider console.</p>
   <p>Built as a demo. Not legal or financial advice.</p>
 </div></footer>
+<button id="chat-fab" class="chat-fab" type="button" aria-controls="chat" aria-expanded="false">ASK</button>
+<section id="chat" class="chat" role="dialog" aria-label="Ask about a guide" hidden>
+  <header><b>ASK A GUIDE</b><button class="ghost" id="chat-x" type="button" aria-label="Close chat">×</button></header>
+  <div id="chat-log" class="chat-log" aria-live="polite"></div>
+  <div id="chat-chips" class="chat-chips"></div>
+  <form id="chat-form" autocomplete="off"><input id="chat-q" type="text" maxlength="400" placeholder="e.g. how do I log in?" aria-label="Your question"><button type="submit">SEND</button></form>
+</section>
 <script src="/engine.js"></script>
 <script src="/sprites.js"></script>
 <script src="/sfx.js"></script>
@@ -360,7 +385,7 @@ function home(){
     <p class="eyebrow">START YOUR CONNECTION</p>
     <h1 class="gradient-title">Ship your app connection without the guesswork</h1>
     <p class="lead">Before your agent's users can connect an app, you may need your own OAuth app with that provider, and some providers review it first. See how hard it is, how long it takes, what blocks approval, and what to do next.</p>
-    <div class="row"><a class="btn" href="#search">Search an app</a><a class="btn" style="background:transparent;color:var(--ink);box-shadow:none;border:1px solid var(--ln)" href="#/about">How it works</a></div>
+    <div class="row"><a class="btn" href="#search">Search an app</a><button class="btn" type="button" onclick="chatOpen()" style="border:0;cursor:pointer;font:inherit">Ask a question</button><a class="btn" style="background:transparent;color:var(--ink);box-shadow:none;border:1px solid var(--ln)" href="#/about">How it works</a></div>
     <div class="stats">
       <div class="stat"><b>${lib.length}</b><span>reviewed guides in the library</span></div>
       <div class="stat"><b>3+</b><span>setup questions before each guide</span></div>
@@ -543,12 +568,12 @@ function guideView(g,scroll=true){
     <div class="box"><h3>Agent can</h3><ul>${g.can.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
     <div class="box"><h3>You take over for</h3><ul>${g.you.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
   </div>
-  <div class="panel"><h2>WHAT CAN TRIP YOU UP</h2><ul class="plain">${nuances}</ul></div>
-  <div class="panel"><h2>IF YOU HIT A BLOCKER</h2>${blockers}</div>
-  <div class="panel"><h2>EVIDENCE</h2>
+  <details class="panel fold"><summary><h2>WHAT CAN TRIP YOU UP (${eff.nuances.length})</h2></summary><ul class="plain">${nuances}</ul></details>
+  <details class="panel fold"><summary><h2>IF YOU HIT A BLOCKER (${eff.blockers.length})</h2></summary>${blockers}</details>
+  <details class="panel fold"><summary><h2>EVIDENCE (${g.ev.length} sources)</h2></summary>
     <p class="sm mu">${isAgent?"Sources were found by the agent's web search for this request. None was tested against a live console.":"Claims are tagged by how well they are supported. Nothing was tested against a live console: no accounts were created and no OAuth flow was run."}</p>
     <div class="scr"><table class="ev">${g.ev.map(e=>{const t=TAG[e[1]]||TAG.unv;const u=safeUrl(e[2]);return `<tr><td>${esc(e[0])}</td><td class="tag ${t[0]}">${t[1]}</td><td>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">source</a>`:""}</td></tr>`}).join("")}</table></div>
-  </div>
+  </details>
   <div class="actions"><button id="cp">Copy as Markdown</button><button class="ghost" id="cl">Copy link</button><button class="ghost" id="rs">Reset checklist</button>${isAgent&&state.health&&state.health.liveResearch?`<button class="ghost" id="rf">Re-research</button>`:""}<span id="cpm" class="sm mu" role="status"></span></div>
   <p id="rfst" class="sm mu" role="status"></p>`;
   if(scroll)window.scrollTo(0,0);
@@ -668,5 +693,39 @@ async function start(){
   addEventListener("hashchange",()=>{route()});
   route();
 }
+/* ---------- ask a question (chat) ---------- */
+function chatSlug(){const m=(location.hash||"").match(/^#\/g\/(.+)$/);return m?decodeURIComponent(m[1]):null}
+function chatAdd(who,text,note){
+  const log=$("chat-log");const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+  if(note){const s=document.createElement("small");s.textContent=note;d.appendChild(s)}
+  log.appendChild(d);log.scrollTop=log.scrollHeight;
+}
+function chatOpen(){
+  $("chat").hidden=false;$("chat-fab").setAttribute("aria-expanded","true");
+  const chips=$("chat-chips");chips.innerHTML="";
+  if(chatSlug()){["How do I log in?","How long will approval take?","What is the likely blocker?"].forEach(t=>{
+    const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>chatAsk(t);chips.appendChild(b)})}
+  if(!$("chat-log").children.length)chatAdd("bot","Ask about any app guide, for example 'how do I log in?', 'how long will approval take?' or 'what is step 3?'. On a guide page I answer about that guide. Elsewhere, name the app in your question.");
+  $("chat-q").focus();
+}
+function chatClose(){$("chat").hidden=true;$("chat-fab").setAttribute("aria-expanded","false")}
+async function chatAsk(q){
+  q=String(q||"").trim();if(!q)return;
+  chatAdd("me",q);
+  try{
+    const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({question:q,slug:chatSlug()||undefined})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||"Could not answer.");
+    const note=[d.guide?d.guide.name+(d.step?" · step "+d.step:""):"",d.mode==="model"?"answered from this guide by the agent":""].filter(Boolean).join(" · ");
+    chatAdd("bot",d.text,note||undefined);
+    if(d.related&&d.related.length)chatAdd("bot","Also see: "+d.related[0]);
+  }catch(e){chatAdd("bot","Sorry, I couldn't answer that right now. "+e.message)}
+}
+function chatInit(){
+  $("chat-fab").onclick=()=>{$("chat").hidden?chatOpen():chatClose()};
+  $("chat-x").onclick=chatClose;
+  $("chat-form").onsubmit=e=>{e.preventDefault();const i=$("chat-q");const v=i.value;i.value="";chatAsk(v)};
+}
+chatInit();
 start();
 </script></body></html>
