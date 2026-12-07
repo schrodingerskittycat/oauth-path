@@ -5,7 +5,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const G = require("./lib/guides");
-const { research, parseAgentJson, normalize } = require("./lib/research");
+const { research, researchXai, parseAgentJson, normalize } = require("./lib/research");
 const C = require("./lib/chat");
 const engine = require("./public/engine.js");
 
@@ -17,6 +17,10 @@ function createServer(opts = {}) {
   const apiKey = opts.apiKey !== undefined ? opts.apiKey : process.env.ANTHROPIC_API_KEY;
   const base = opts.base || process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com";
   const model = opts.model || process.env.MODEL || "claude-sonnet-4-6";
+  // Grok (xAI) is used for research when its key is set. Anthropic is used otherwise.
+  const xaiKey = opts.xaiKey !== undefined ? opts.xaiKey : process.env.XAI_API_KEY;
+  const xaiBase = opts.xaiBase || process.env.XAI_BASE_URL || "https://api.x.ai";
+  const xaiModel = opts.xaiModel || process.env.XAI_MODEL || "grok-4.7";
   const fetchImpl = opts.fetchImpl || fetch;
   const now = opts.now || (() => new Date());
   const hits = new Map();
@@ -83,7 +87,8 @@ function createServer(opts = {}) {
       return res.end(fs.readFileSync(path.join(publicDir, p.slice(1))));
     }
     if (req.method === "GET" && p === "/api/health") {
-      return send(res, 200, { ok: true, liveResearch: !!apiKey, model: apiKey ? model : null });
+      const provider = xaiKey ? "grok" : apiKey ? "claude" : null;
+      return send(res, 200, { ok: true, liveResearch: !!(apiKey || xaiKey), provider, model: xaiKey ? xaiModel : apiKey ? model : null });
     }
     if (req.method === "GET" && p === "/api/guides") {
       const entries = all();
@@ -116,11 +121,13 @@ function createServer(opts = {}) {
       const existing = G.findExact(app, [...libNow, ...generatedNow]);
       if (existing && !force) return send(res, 200, { guide: existing, cached: true });
 
-      if (!apiKey) return send(res, 503, { error: "Live research is off on this server (ANTHROPIC_API_KEY is not set). Library guides and saved guides still work." });
+      if (!apiKey && !xaiKey) return send(res, 503, { error: "Live research is off on this server (no XAI_API_KEY or ANTHROPIC_API_KEY is set). Library guides and saved guides still work." });
       if (limited(req.socket.remoteAddress)) return send(res, 429, { error: "Too many research requests. Wait a minute and try again." });
 
       try {
-        const { text, urls } = await research(app, { key: apiKey, base, model, fetchImpl });
+        const { text, urls } = xaiKey
+          ? await researchXai(app, { key: xaiKey, base: xaiBase, model: xaiModel, fetchImpl })
+          : await research(app, { key: apiKey, base, model, fetchImpl });
         const j = parseAgentJson(text);
         let slug = G.slugify(j.name || app);
         if (libNow.some((g) => g.slug === slug)) slug += "-agent";

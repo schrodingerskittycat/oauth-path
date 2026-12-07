@@ -14,6 +14,7 @@ Needs Node 18+. No dependencies, no build.
 
 ```bash
 export ANTHROPIC_API_KEY=...      # never commit this; .env is git-ignored
+export XAI_API_KEY=...            # optional: Grok (xAI) does the research instead when set; XAI_MODEL defaults to grok-4.7
 node server.js                    # open http://localhost:3000
 ```
 
