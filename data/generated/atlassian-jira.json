@@ -1,0 +1,48 @@
+{
+  "slug": "atlassian-jira",
+  "name": "Atlassian (Jira Cloud)",
+  "aliases": ["Atlassian", "Jira", "Jira Cloud", "Confluence", "Atlassian OAuth"],
+  "source": "agent",
+  "preparedNote": "Prepared from official Atlassian docs during the build, not by the live agent. Re-run live research with a key to refresh.",
+  "generatedAt": "2026-12-07T00:00:00.000Z",
+  "score": 2,
+  "verdict": "Creating and sharing a 3LO OAuth app is self-serve, and the docs say review is not needed to share it. Marketplace listing is gated and customers see an unreviewed-app warning until it is approved.",
+  "handsOn": "Create an OAuth 2.0 (3LO) integration in the developer console, set the callback URL, add the APIs and scopes, then complete the code-grant flow.",
+  "wait": "No review time is stated. Marketplace approval is handled by Atlassian's Marketplace team, which reviews new listings before they appear.",
+  "blocker": "Apps are private by default. Customers who install an unapproved app see a warning that Atlassian has not reviewed it.",
+  "stages": [
+    ["you", "under an hour", "In developer.atlassian.com, open the Developer console, then Create, then OAuth 2.0 integration."],
+    ["you", "under an hour", "Under Authorization, click Configure next to OAuth 2.0 (3LO) and enter the callback URL. Add each API under Permissions."],
+    ["you", "one afternoon", "Build the code-grant flow. Exchange the code at auth.atlassian.com, then look up the cloudid before calling the Jira API."],
+    ["you", "minutes", "Turn on sharing under Distribution and copy the Authorization URL for your testers."],
+    ["provider", "not stated", "For a Marketplace listing, Atlassian's Marketplace team reviews the new listing before it appears. The duration is not stated."]
+  ],
+  "nuances": [
+    "Only the code grant flow is supported. Implicit grant is not.",
+    "Refresh tokens rotate. Every new refresh token invalidates the one used before, so store the latest one.",
+    "Changing scopes means existing users must consent again."
+  ],
+  "blockers": [
+    ["Customers cannot use the app", "Apps are private by default. Turn on sharing under Distribution and send the Authorization URL."],
+    ["Customers see an unreviewed warning at install", "Submit the integration through the Marketplace knowledge-base process. The docs do not say whether the warning blocks installs."],
+    ["redirect_uri mismatch", "The redirect_uri in your code must match the callback URL in the console exactly."],
+    ["Scope missing from the token", "Add the scope under the app's APIs in the console, then have users consent again."]
+  ],
+  "can": [
+    "Create and test a 3LO app without review",
+    "Share the Authorization URL with customers",
+    "Submit a Marketplace listing for approval"
+  ],
+  "you": [
+    "Build one distributable app, not one app per customer. Atlassian's policy prohibits apps that ask customers to create their own 3LO app",
+    "Request the smallest set of scopes, and keep under 50",
+    "Store the latest refresh token each time it rotates"
+  ],
+  "ev": [
+    ["Create path: Developer console, then Create, then OAuth 2.0 integration; enable under Authorization", "docs", "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/"],
+    ["When you create an OAuth 2.0 (3LO) app, it's private by default; enable sharing under Distribution", "docs", "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/"],
+    ["Refresh tokens rotate; every new refresh token invalidates the one used", "docs", "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/"],
+    ["Users trying to install an unapproved OAuth 2.0 integration are warned", "docs", "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/"],
+    ["Atlassian reviews and approves new Marketplace app listings before they appear", "docs", "https://developer.atlassian.com/platform/marketplace/listing-and-managing-apps/"]
+  ]
+}

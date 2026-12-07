@@ -1,0 +1,48 @@
+{
+  "slug": "zoom-app",
+  "name": "Zoom",
+  "aliases": ["Zoom", "Zoom app", "zoom marketplace", "zoom developer"],
+  "source": "agent",
+  "preparedNote": "Prepared from official Zoom docs during the build, not by the live agent. Re-run live research with a key to refresh.",
+  "generatedAt": "2026-12-07T00:00:00.000Z",
+  "score": 4,
+  "verdict": "Your own account can test a General app immediately. Installing for other accounts needs a Zoom security review, and that review includes OWASP-based testing and a scope check.",
+  "handsOn": "Get the Zoom for developers role, create a General app, set the OAuth redirect URL and allow list, add scopes with descriptions, then use Add App Now on your own account.",
+  "wait": "Zoom does not state a full review duration. The only timing published is 3 to 4 business days for a beta-sharing request.",
+  "blocker": "Installing for accounts outside your own needs Zoom's review, including a security audit. Beta sharing outside your account needs Zoom approval and security documents.",
+  "stages": [
+    ["you", "minutes", "Get the Zoom for developers role. An account admin enables it under User Management, then Roles."],
+    ["you", "under an hour", "Create a General app, then fill in the OAuth redirect URL and allow list. Use the same redirect URL in your code."],
+    ["you", "under an hour", "Add scopes, each with a clear Scope Description. Use development credentials while building."],
+    ["you", "minutes", "Use Add App Now on Local Test to install the app on your own account and run the first OAuth test."],
+    ["provider", "not stated", "To publish for external users, submit the app. Zoom runs metadata, usability and compliance review, then a security audit, and may ask for remediation."]
+  ],
+  "nuances": [
+    "Internal-audience apps, used only by members of your own Zoom account, do not go through the standard Marketplace review.",
+    "Access tokens expire after one hour and refresh tokens after 90 days.",
+    "Beta apps cannot be published to the Marketplace. Beta sharing needs Zoom approval, and the Authorization URL is valid for 4 weeks, extendable twice."
+  ],
+  "blockers": [
+    ["No Developer link in the Marketplace", "The account needs the Zoom for developers role. An admin turns it on under Roles, then Advanced features."],
+    ["OAuth redirect rejected", "Add the exact redirect URL to the OAuth allow list."],
+    ["Security review fails", "Request only the scopes you need, write a clear description for each, and pass OWASP-based testing before resubmitting."],
+    ["Submission uses the wrong credentials", "First submissions use the production Client ID. Update requests use the development Client ID."]
+  ],
+  "can": [
+    "Test on your own account immediately with Add App Now",
+    "Share with members of your own account using the Authorization URL",
+    "Submit for external review once the app is ready"
+  ],
+  "you": [
+    "Ask an admin for the Zoom for developers role before you start",
+    "Write a Scope Description for every scope you request",
+    "Plan security testing and domain verification before submitting"
+  ],
+  "ev": [
+    ["Use development credentials while you are building and testing your app", "docs", "https://developers.zoom.us/docs/integrations/create/"],
+    ["Installing for your own account uses Local Test and Add App Now", "docs", "https://developers.zoom.us/docs/integrations/create/"],
+    ["Public and unlisted apps undergo a dedicated review process; private and beta apps do not require review", "docs", "https://developers.zoom.us/docs/distribute/app-review-process/"],
+    ["Beta sharing outside your account needs Zoom approval; response within 3-4 business days for that request", "docs", "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps/"],
+    ["Access tokens expire after one hour; refresh tokens expire after 90 days", "docs", "https://developers.zoom.us/docs/integrations/oauth/"]
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "slug": "hubspot-app",
+  "name": "HubSpot",
+  "aliases": ["HubSpot", "HubSpot app", "hubspot developer", "hubspot marketplace"],
+  "source": "agent",
+  "preparedNote": "Prepared from official HubSpot docs during the build, not by the live agent. Re-run live research with a key to refresh.",
+  "generatedAt": "2026-12-07T00:00:00.000Z",
+  "score": 4,
+  "verdict": "Building and testing is self-serve, and private installs to up to 10 allowlisted accounts need no review. A Marketplace listing needs a manual HubSpot review, a Super Admin to submit, and at least three active unaffiliated installs.",
+  "handsOn": "Install the HubSpot CLI, create a project app with hs project create, set the redirect URL, then add a test install from the Distribution tab.",
+  "wait": "Initial Marketplace review within 10 business days. HubSpot says the overall process should take no more than 60 days from when feedback is shared.",
+  "blocker": "Marketplace listing needs at least three active, unique installs from accounts unaffiliated with your organisation, and OAuth must be the only authorisation method.",
+  "stages": [
+    ["you", "under an hour", "Install HubSpot CLI v7.6.0 or later, authenticate, and run hs project create. Choose App, then the distribution and auth type."],
+    ["you", "under an hour", "Set redirectUrls in app-hsmeta.json, upload the project with hs project upload, and copy the Client ID and secret from the Auth tab."],
+    ["you", "one afternoon", "Build the OAuth backend. The quickstart is a Node.js app. Production redirects must use HTTPS."],
+    ["you", "minutes", "Create a developer test account, then add a test install on the Distribution tab, ticking the unverified-app box."],
+    ["provider", "10 business days", "For a Marketplace listing, a Super Admin submits. HubSpot's Ecosystem Quality team reviews it manually; the initial review takes up to 10 business days."]
+  ],
+  "nuances": [
+    "Legacy public app creation was disabled for new accounts on May 26, 2026 and for existing accounts on June 23, 2026. New apps must be project-based and built with the CLI.",
+    "Only one app can be submitted for approval at a time.",
+    "Scopes you do not use must be removed before listing. Some scopes are limited to Enterprise accounts."
+  ],
+  "blockers": [
+    ["Installs fail for a user who lacks a requested scope", "The installing user must have access to all required scopes. Use optional scopes for anything not essential."],
+    ["Listing sent back to Draft", "Missing required fields, an 800x800 icon, a live Terms URL, a Privacy URL, or a support contact all send the listing to Draft."],
+    ["Listing rejected for having too few installs", "Get at least three active, unaffiliated production installs before you submit."]
+  ],
+  "can": [
+    "Build and test with up to 10 allowlisted accounts without review",
+    "Submit a Marketplace listing for manual review",
+    "Install into a test account as a Super Admin"
+  ],
+  "you": [
+    "Use an HTTPS redirect URL for production",
+    "Keep scope requests to what the app actually uses",
+    "Plan for the three-install requirement before submitting"
+  ],
+  "ev": [
+    ["HubSpot requires CLI v7.6.0 and project-based apps; legacy public apps can no longer be created", "docs", "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app.md"],
+    ["App listing submissions are manually reviewed by the HubSpot Ecosystem Quality team; initial review within 10 business days", "docs", "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements.md"],
+    ["Only a Super Admin can submit an app listing; minimum of three active unique installs", "docs", "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/listing-your-app.md"],
+    ["Legacy public app creation sunset: disabled for new accounts May 26, 2026 and existing accounts June 23, 2026", "docs", "https://developers.hubspot.com/changelog/legacy-public-app-creation-sunset"]
+  ]
+}

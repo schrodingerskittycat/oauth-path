@@ -84,7 +84,8 @@ Docker: `docker build -t oauth-path . && docker run -e ANTHROPIC_API_KEY=... -p 
 ## Limitations
 
 - **Live research is built and tested, but not run against the real API here.** Its tests use a mock Anthropic server. It needs an `ANTHROPIC_API_KEY` to run. Without one, the app shows live research as off.
-- **Two guides were prepared by hand, not by the live agent:** `spotify-web-api` and `dropbox-api` in `data/generated/`. They were written from the official docs pages named in their evidence, and each guide's `preparedNote` says so. Discord was not included, because its verification page returned HTTP 403.
+- **Five guides were prepared by hand, not by the live agent:** `spotify-web-api`, `dropbox-api`, `hubspot-app`, `zoom-app` and `atlassian-jira` in `data/generated/`. They were written from official docs pages named in their evidence, and each guide's `preparedNote` says so. Discord was not included, because its verification page returned HTTP 403.
+- **No setup attempts have been run.** The guides are based on documentation only. Nothing here has been tried in a real provider console, so the time estimates are the docs' own statements, not measured times.
 
 - **Nothing was tested in a live provider console.** No accounts were created and no OAuth flow was run. Retrieving a page is not verifying it.
 - **Six library apps.** Adding one is a JSON entry plus a source check. Each needs its own verification.
